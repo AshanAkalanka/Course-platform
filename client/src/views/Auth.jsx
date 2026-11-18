@@ -115,17 +115,34 @@ const Auth = () => {
                     </div>
 
                     {!isLogin && (
-                        <div className="auth-rect-field">
-                            <select
-                                value={form.role}
-                                onChange={(e) => setForm({ ...form, role: e.target.value })}
-                                className="auth-rect-input"
-                                style={{ background: '#ffffff', cursor: 'pointer' }}
-                            >
-                                <option value="student">Student / Learner</option>
-                                <option value="admin">Instructor / Admin</option>
-                            </select>
-                        </div>
+                        <>
+                            <div className="auth-rect-field">
+                                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
+                                    I am joining as:
+                                </label>
+                                <select
+                                    value={form.role}
+                                    onChange={(e) => setForm({ ...form, role: e.target.value })}
+                                    className="auth-rect-input"
+                                    style={{ background: '#ffffff', cursor: 'pointer' }}
+                                >
+                                    <option value="student">Student / Learner</option>
+                                    <option value="instructor">Instructor / Teacher</option>
+                                </select>
+                            </div>
+
+                            {form.role === 'instructor' && (
+                                <div className="auth-rect-field fade-up">
+                                    <input
+                                        type="text"
+                                        placeholder="Professional Headline (e.g. Senior Cloud Engineer)"
+                                        value={form.headline || ''}
+                                        onChange={(e) => setForm({ ...form, headline: e.target.value })}
+                                        className="auth-rect-input"
+                                    />
+                                </div>
+                            )}
+                        </>
                     )}
 
                     <div className="auth-rect-actions">

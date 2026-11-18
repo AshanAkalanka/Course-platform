@@ -26,17 +26,22 @@ const register = async (req, res) => {
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
+        const assignedRole = req.body.role === 'instructor' ? 'instructor' : 'student';
+        const headline = req.body.headline ? req.body.headline.trim() : null;
+        const bio = req.body.bio ? req.body.bio.trim() : null;
 
         const [result] = await pool.execute(
-            'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-            [name.trim(), normalizedEmail, hashedPassword, 'student']
+            'INSERT INTO users (name, email, password, role, headline, bio) VALUES (?, ?, ?, ?, ?, ?)',
+            [name.trim(), normalizedEmail, hashedPassword, assignedRole, headline, bio]
         );
 
         const user = {
             id: result.insertId,
             name: name.trim(),
             email: normalizedEmail,
-            role: 'student'
+            role: assignedRole,
+            headline,
+            bio
         };
 
         res.status(201).json({

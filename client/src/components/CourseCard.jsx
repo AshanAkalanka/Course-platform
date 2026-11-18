@@ -137,6 +137,54 @@ const CourseCard = ({ course, index = 0 }) => {
                             <FiBookOpen size={12} color="#2563eb" /> {lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}
                         </span>
                     </div>
+
+                    {/* Price and Action Row */}
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginTop: '10px',
+                        paddingTop: '10px',
+                        borderTop: '1px solid #f1f5f9'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                            {Number(course.price) > 0 ? (
+                                <>
+                                    {Number(course.discount_price) > 0 ? (
+                                        <>
+                                            <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
+                                                ${Number(course.discount_price).toFixed(2)}
+                                            </span>
+                                            <span style={{ fontSize: '0.8rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+                                                ${Number(course.price).toFixed(2)}
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
+                                            ${Number(course.price).toFixed(2)}
+                                        </span>
+                                    )}
+                                </>
+                            ) : (
+                                <span style={{
+                                    fontSize: '0.85rem',
+                                    fontWeight: 800,
+                                    color: '#059669',
+                                    letterSpacing: '0.5px'
+                                }}>
+                                    FREE
+                                </span>
+                            )}
+                        </div>
+
+                        <span style={{
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                            color: '#2563eb'
+                        }}>
+                            View Course →
+                        </span>
+                    </div>
                 </div>
             </Link>
         </article>

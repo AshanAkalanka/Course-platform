@@ -21,6 +21,10 @@ const AdminUsers = () => {
     const [isInstructorModalOpen, setIsInstructorModalOpen] = useState(false);
     const [instructorForm, setInstructorForm] = useState(initialInstructorForm);
     const [modalSubmitting, setModalSubmitting] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [editingUser, setEditingUser] = useState(null);
+    const [editForm, setEditForm] = useState({ name: '', email: '', headline: '', bio: '', role: 'instructor', profile_image: null });
+    const [editAvatarPreview, setEditAvatarPreview] = useState('');
     const [message, setMessage] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
     const [loading, setLoading] = useState(true);
@@ -73,6 +77,53 @@ const AdminUsers = () => {
             setMessage(`Instructor "${instructorForm.name}" created and verified successfully`);
             setIsInstructorModalOpen(false);
             setInstructorForm(initialInstructorForm);
+            await loadUsers();
+        } catch (error) {
+            setErrorMessage(getErrorMessage(error));
+        } finally {
+            setModalSubmitting(false);
+        }
+    };
+
+    const handleOpenEditModal = (user) => {
+        setEditingUser(user);
+        setEditForm({
+            name: user.name || '',
+            email: user.email || '',
+            headline: user.headline || '',
+            bio: user.bio || '',
+            role: user.role || 'instructor',
+            profile_image: null
+        });
+        setEditAvatarPreview(getUserAvatar(user));
+        setErrorMessage('');
+        setIsEditModalOpen(true);
+    };
+
+    const handleSaveEditUser = async (e) => {
+        e.preventDefault();
+        if (!editingUser) return;
+        setErrorMessage('');
+        setModalSubmitting(true);
+
+        try {
+            const formData = new FormData();
+            formData.append('name', editForm.name);
+            formData.append('email', editForm.email);
+            formData.append('headline', editForm.headline || '');
+            formData.append('bio', editForm.bio || '');
+            formData.append('role', editForm.role);
+            if (editForm.profile_image) {
+                formData.append('profile_image', editForm.profile_image);
+            }
+
+            await api.put(`/admin/users/${editingUser.id}`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+
+            setMessage(`Account for "${editForm.name}" updated successfully!`);
+            setIsEditModalOpen(false);
+            setEditingUser(null);
             await loadUsers();
         } catch (error) {
             setErrorMessage(getErrorMessage(error));
@@ -272,13 +323,22 @@ const AdminUsers = () => {
                                     </span>
                                 </td>
                                 <td>
-                                    <button
-                                        className="btn-small delete-btn"
-                                        onClick={() => deleteUser(user.id)}
-                                        title="Delete user"
-                                    >
-                                        <MaterialIcon name="delete" /> Delete
-                                    </button>
+                                    <div style={{ display: 'flex', gap: '6px' }}>
+                                        <button
+                                            className="btn-small edit-btn"
+                                            onClick={() => handleOpenEditModal(user)}
+                                            title="Edit instructor or user info"
+                                        >
+                                            <MaterialIcon name="edit" /> Edit
+                                        </button>
+                                        <button
+                                            className="btn-small delete-btn"
+                                            onClick={() => deleteUser(user.id)}
+                                            title="Delete user"
+                                        >
+                                            <MaterialIcon name="delete" /> Delete
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
@@ -377,6 +437,121 @@ const AdminUsers = () => {
                         <button type="submit" className="btn-primary" disabled={modalSubmitting}>
                             <MaterialIcon name="person_add" />
                             {modalSubmitting ? 'Adding Instructor...' : 'Create Instructor'}
+                        </button>
+                    </div>
+                </form>
+            </AdminFormModal>
+
+            {/* Modal for Editing Instructor / User Info */}
+            <AdminFormModal
+                open={isEditModalOpen}
+                onClose={() => {
+                    setIsEditModalOpen(false);
+                    setEditingUser(null);
+                    setErrorMessage('');
+                }}
+                icon="manage_accounts"
+                eyebrow={editingUser ? `Editing Account #${editingUser.id}` : 'Edit Profile'}
+                title={editingUser?.role === 'instructor' ? 'Edit Instructor Information' : 'Edit User Information'}
+            >
+                <form className="admin-course-modal-form" onSubmit={handleSaveEditUser}>
+                    {errorMessage && <div className="admin-modal-field-wide"><Alert type="error" message={errorMessage} /></div>}
+
+                    <label className="admin-modal-field admin-modal-field-wide">
+                        <span>Full Name *</span>
+                        <input
+                            type="text"
+                            placeholder="Enter full name"
+                            value={editForm.name}
+                            onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                            required
+                        />
+                    </label>
+
+                    <label className="admin-modal-field">
+                        <span>Email Address *</span>
+                        <input
+                            type="email"
+                            placeholder="user@eduflow.org"
+                            value={editForm.email}
+                            onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                            required
+                        />
+                    </label>
+
+                    <label className="admin-modal-field">
+                        <span>System Role *</span>
+                        <select
+                            value={editForm.role}
+                            onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
+                        >
+                            <option value="student">Student / Learner</option>
+                            <option value="instructor">Instructor / Faculty</option>
+                            <option value="admin">Platform Administrator</option>
+                        </select>
+                    </label>
+
+                    <label className="admin-modal-field admin-modal-field-wide">
+                        <span>Professional Headline / Title</span>
+                        <input
+                            type="text"
+                            placeholder="e.g. Lead Machine Learning Scientist & Educator"
+                            value={editForm.headline}
+                            onChange={(e) => setEditForm({ ...editForm, headline: e.target.value })}
+                        />
+                    </label>
+
+                    <label className="admin-modal-field admin-modal-field-wide">
+                        <span>Biography & Credentials</span>
+                        <textarea
+                            placeholder="Instructor biography, publications, industry background..."
+                            rows="4"
+                            value={editForm.bio}
+                            onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
+                        />
+                    </label>
+
+                    <label className="admin-modal-field admin-modal-field-wide">
+                        <span>Update Profile Avatar (Optional)</span>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => {
+                                const file = e.target.files[0];
+                                if (file) {
+                                    setEditForm({ ...editForm, profile_image: file });
+                                    setEditAvatarPreview(URL.createObjectURL(file));
+                                }
+                            }}
+                        />
+                    </label>
+
+                    {editAvatarPreview && (
+                        <div className="admin-modal-preview admin-modal-field-wide" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <img
+                                src={editAvatarPreview}
+                                alt="Avatar preview"
+                                style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }}
+                            />
+                            <span style={{ fontSize: '0.82rem', color: '#64748b' }}>Current Avatar Preview</span>
+                        </div>
+                    )}
+
+                    <div className="admin-modal-actions admin-modal-field-wide">
+                        <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={() => {
+                                setIsEditModalOpen(false);
+                                setEditingUser(null);
+                            }}
+                            disabled={modalSubmitting}
+                        >
+                            Cancel
+                        </button>
+                        <button type="submit" className="btn-primary" disabled={modalSubmitting}>
+                            <MaterialIcon name="save" />
+                            {modalSubmitting ? 'Saving Changes...' : 'Save Changes'}
                         </button>
                     </div>
                 </form>

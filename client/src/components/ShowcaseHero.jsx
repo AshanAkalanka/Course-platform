@@ -14,7 +14,7 @@ const HERO_DATA = {
     description: 'Master user interaction, visual hierarchy, and design tokens for real-world products.',
     badge: 'Creative Excellence',
     colorTheme: '#3b82f6',
-    backgroundUrl: 'https://images.unsplash.com/photo-1566296314736-6eaac1ca0cb9?q=80&w=1228&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    backgroundUrl: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
     stats: [
         { icon: FiLayers, label: 'Design Systems', val: 'Figma + React' },
         { icon: FiAward, label: 'Mentorship', val: '1-on-1 Reviews' },

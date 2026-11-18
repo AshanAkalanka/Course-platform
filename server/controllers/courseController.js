@@ -101,7 +101,7 @@ const getCourseCategories = async (req, res) => {
 
 const createCourse = async (req, res) => {
     try {
-        const { title, description, category, level, instructor, instructor_id, duration, certificate_badge } = req.body;
+        const { title, description, category, level, instructor, instructor_id, duration, certificate_badge, price = 0.00, discount_price = null, status = 'published' } = req.body;
         const thumbnail = req.file ? `/uploads/${req.file.filename}` : null;
 
         if (!title || !description) {
@@ -117,8 +117,8 @@ const createCourse = async (req, res) => {
             : (instructor || null);
 
         const [result] = await pool.execute(
-            `INSERT INTO courses (title, description, thumbnail, category, level, instructor, instructor_id, duration, certificate_badge, created_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO courses (title, description, thumbnail, category, level, instructor, instructor_id, duration, certificate_badge, price, discount_price, status, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 title,
                 description,
@@ -129,6 +129,9 @@ const createCourse = async (req, res) => {
                 effectiveInstructorId,
                 duration || null,
                 certificate_badge || null,
+                Number(price) || 0.00,
+                discount_price ? Number(discount_price) : null,
+                status || 'published',
                 req.user.id
             ]
         );
@@ -145,7 +148,7 @@ const createCourse = async (req, res) => {
 
 const updateCourse = async (req, res) => {
     try {
-        const { title, description, category, level, instructor, instructor_id, duration, certificate_badge } = req.body;
+        const { title, description, category, level, instructor, instructor_id, duration, certificate_badge, price, discount_price, status } = req.body;
 
         const [existingRows] = await pool.execute('SELECT * FROM courses WHERE id = ?', [req.params.id]);
         if (existingRows.length === 0) {
@@ -163,7 +166,7 @@ const updateCourse = async (req, res) => {
 
         await pool.execute(
             `UPDATE courses
-             SET title = ?, description = ?, thumbnail = ?, category = ?, level = ?, instructor = ?, instructor_id = ?, duration = ?, certificate_badge = ?
+             SET title = ?, description = ?, thumbnail = ?, category = ?, level = ?, instructor = ?, instructor_id = ?, duration = ?, certificate_badge = ?, price = ?, discount_price = ?, status = ?
              WHERE id = ?`,
             [
                 title || existing.title,
@@ -175,6 +178,9 @@ const updateCourse = async (req, res) => {
                 instructor_id !== undefined ? (instructor_id ? Number(instructor_id) : null) : existing.instructor_id,
                 duration !== undefined ? (duration || null) : existing.duration,
                 certificate_badge !== undefined ? (certificate_badge || null) : existing.certificate_badge,
+                price !== undefined ? Number(price) : existing.price,
+                discount_price !== undefined ? (discount_price ? Number(discount_price) : null) : existing.discount_price,
+                status !== undefined ? status : (existing.status || 'published'),
                 req.params.id
             ]
         );

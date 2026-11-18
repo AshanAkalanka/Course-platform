@@ -7,6 +7,7 @@ import { getCourseImage, handleImageError } from '../utils/media';
 import CourseCurriculum from '../components/course/CourseCurriculum';
 import CourseMaterialsTab from '../components/course/CourseMaterialsTab';
 import CourseReviews from '../components/course/CourseReviews';
+import DemoCheckoutModal from '../components/checkout/DemoCheckoutModal';
 import { CourseDetailsSkeleton } from '../components/Skeleton';
 import {
     FiAward,
@@ -14,7 +15,10 @@ import {
     FiBookOpen,
     FiPlay,
     FiUsers,
-    FiCheck
+    FiCheck,
+    FiTag,
+    FiCheckCircle,
+    FiClock
 } from 'react-icons/fi';
 
 const CourseDetails = () => {
@@ -29,6 +33,7 @@ const CourseDetails = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [materials, setMaterials] = useState([]);
     const [expandedModules, setExpandedModules] = useState({});
+    const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
 
     // Rating & Reviews State
     const [reviewsData, setReviewsData] = useState({ averageRating: 5.0, totalReviews: 0, reviews: [] });
@@ -86,9 +91,10 @@ const CourseDetails = () => {
         try {
             setIsSubmitting(true);
             const res = await api.post('/enrollments', { course_id: id });
-            setMessage(res.data.message || 'Enrollment request submitted. Awaiting admin approval.');
+            const newStatus = res.data.status || (isPaid ? 'pending' : 'approved');
+            setMessage(res.data.message || (newStatus === 'approved' ? 'Successfully enrolled! You can start learning.' : 'Enrollment request submitted. Awaiting approval.'));
             setErrorMessage('');
-            setEnrollmentStatus('pending');
+            setEnrollmentStatus(newStatus);
         } catch (error) {
             setErrorMessage(getErrorMessage(error));
         } finally {
@@ -123,6 +129,11 @@ const CourseDetails = () => {
     const courseImage = course ? getCourseImage(course) : '';
     const lessons = course?.lessons || [];
     const instructorName = course?.instructor || 'EduFlow Instructor';
+
+    const isPaid = Number(course?.price) > 0;
+    const currentPrice = isPaid ? Number(course.discount_price || course.price) : 0;
+    const originalPrice = isPaid && Number(course.discount_price) > 0 ? Number(course.price) : null;
+    const discountPercent = originalPrice && currentPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : null;
 
     return (
         <div className="coursera-details-page" style={{
@@ -260,7 +271,7 @@ const CourseDetails = () => {
                                         <button
                                             type="button"
                                             className="btn-primary"
-                                            onClick={handleEnroll}
+                                            onClick={() => isPaid ? setIsCheckoutOpen(true) : handleEnroll()}
                                             disabled={isSubmitting}
                                             style={{
                                                 padding: '12px 24px',
@@ -272,7 +283,7 @@ const CourseDetails = () => {
                                                 gap: '8px'
                                             }}
                                         >
-                                            {isSubmitting ? 'Requesting...' : 'Enroll for Free'}
+                                            {isPaid ? `Enroll Now · $${currentPrice.toFixed(2)}` : (isSubmitting ? 'Requesting...' : 'Enroll for Free')}
                                         </button>
                                     )}
                                 </>
@@ -386,8 +397,121 @@ const CourseDetails = () => {
                             />
                         </div>
 
-                        {/* RIGHT COLUMN: Instructor & Info Card */}
+                        {/* RIGHT COLUMN: Pricing Card + Instructor & Info */}
                         <aside style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                            {/* Course Pricing Box */}
+                            <div style={{
+                                background: '#ffffff',
+                                borderRadius: '12px',
+                                border: '1px solid #e2e8f0',
+                                padding: '24px',
+                                boxShadow: '0 4px 16px rgba(0, 0, 0, 0.04)'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
+                                    <span style={{ fontSize: '1.8rem', fontWeight: 800, color: '#0f172a' }}>
+                                        {isPaid ? `$${currentPrice.toFixed(2)}` : 'FREE'}
+                                    </span>
+                                    {originalPrice && (
+                                        <span style={{ fontSize: '1.05rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+                                            ${originalPrice.toFixed(2)}
+                                        </span>
+                                    )}
+                                    {discountPercent && (
+                                        <span style={{
+                                            fontSize: '0.75rem',
+                                            fontWeight: 700,
+                                            background: '#dcfce7',
+                                            color: '#15803d',
+                                            padding: '2px 8px',
+                                            borderRadius: '4px'
+                                        }}>
+                                            {discountPercent}% OFF
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#b45309', fontSize: '0.78rem', fontWeight: 600, marginBottom: '16px' }}>
+                                    <FiClock size={13} />
+                                    <span>Special showcase launch pricing</span>
+                                </div>
+
+                                {user ? (
+                                    <>
+                                        {(enrollmentStatus === 'approved' || user?.role === 'admin') ? (
+                                            <button
+                                                type="button"
+                                                className="btn-primary"
+                                                onClick={() => navigate(`/watch/${course.id}`)}
+                                                style={{ width: '100%', padding: '12px', fontSize: '0.95rem', fontWeight: 700 }}
+                                            >
+                                                Go to Course Lessons
+                                            </button>
+                                        ) : enrollmentStatus === 'pending' ? (
+                                            <div style={{
+                                                padding: '10px',
+                                                background: '#fef3c7',
+                                                color: '#92400e',
+                                                borderRadius: '8px',
+                                                textAlign: 'center',
+                                                fontSize: '0.84rem',
+                                                fontWeight: 600
+                                            }}>
+                                                Enrollment Pending Approval
+                                            </div>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                className="btn-primary"
+                                                onClick={() => isPaid ? setIsCheckoutOpen(true) : handleEnroll()}
+                                                disabled={isSubmitting}
+                                                style={{ width: '100%', padding: '12px', fontSize: '0.95rem', fontWeight: 700 }}
+                                            >
+                                                {isPaid ? 'Enroll with Demo Checkout' : (isSubmitting ? 'Requesting...' : 'Enroll for Free')}
+                                            </button>
+                                        )}
+                                    </>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className="btn-primary"
+                                        onClick={() => navigate('/login')}
+                                        style={{ width: '100%', padding: '12px', fontSize: '0.95rem', fontWeight: 700 }}
+                                    >
+                                        Sign In to Enroll
+                                    </button>
+                                )}
+
+                                {/* Value perks */}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '20px', fontSize: '0.84rem', color: '#475569' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <FiCheckCircle size={15} color="#16a34a" /> Lifetime access to all {lessons.length} lessons
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <FiCheckCircle size={15} color="#16a34a" /> Interactive quizzes & pass certifications
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <FiCheckCircle size={15} color="#16a34a" /> Lesson Q&A thread with instructor badges
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <FiCheckCircle size={15} color="#16a34a" /> Shareable verified course certificate
+                                    </div>
+                                </div>
+
+                                {/* Promo teaser */}
+                                <div style={{
+                                    marginTop: '16px',
+                                    padding: '10px 12px',
+                                    background: '#eff6ff',
+                                    borderRadius: '8px',
+                                    border: '1px dashed #93c5fd',
+                                    fontSize: '0.78rem',
+                                    color: '#1e40af'
+                                }}>
+                                    <FiTag size={12} style={{ marginRight: '4px' }} />
+                                    Use code <strong>PROMO50</strong> for 50% discount or <strong>FREE100</strong> for 100% off in demo checkout!
+                                </div>
+                            </div>
+
                             <div style={{
                                 background: '#ffffff',
                                 borderRadius: '12px',
@@ -462,6 +586,16 @@ const CourseDetails = () => {
                             </div>
                         </aside>
                     </div>
+
+                    <DemoCheckoutModal
+                        course={course}
+                        isOpen={isCheckoutOpen}
+                        onClose={() => setIsCheckoutOpen(false)}
+                        onSuccess={(order) => {
+                            setEnrollmentStatus('approved');
+                            setMessage(`Enrollment activated successfully! Order #${order.order_number} confirmed.`);
+                        }}
+                    />
                 </div>
             ) : (
                 <div className="empty-state">Unable to load this course.</div>

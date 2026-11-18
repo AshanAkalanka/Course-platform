@@ -6,9 +6,13 @@ import { getVideoSource } from '../utils/video';
 import MaterialIcon from '../components/MaterialIcon';
 import CertificateModal from '../components/CertificateModal';
 import { WatchLessonSkeleton } from '../components/Skeleton';
+import { useAuth } from '../context/useAuth';
+import LessonQuiz from '../components/quiz/LessonQuiz';
+import LessonQA from '../components/qa/LessonQA';
 
 const WatchLesson = () => {
     const { id } = useParams();
+    const { user } = useAuth();
     const [course, setCourse] = useState(null);
     const [selectedLesson, setSelectedLesson] = useState(null);
     const [progress, setProgress] = useState({
@@ -324,7 +328,7 @@ const WatchLesson = () => {
 
                             {/* Lesson Workspace Tabs: Notes & Materials */}
                             <div style={{ marginTop: '32px', borderTop: '1px solid #e2e8f0', paddingTop: '20px' }}>
-                                <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px', marginBottom: '16px' }}>
+                                <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
                                     <button
                                         type="button"
                                         className={`btn-ghost ${activeTab === 'overview' ? 'active' : ''}`}
@@ -332,6 +336,22 @@ const WatchLesson = () => {
                                         onClick={() => setActiveTab('overview')}
                                     >
                                         <MaterialIcon name="notes" /> Overview & Content
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`btn-ghost ${activeTab === 'quiz' ? 'active' : ''}`}
+                                        style={{ fontWeight: activeTab === 'quiz' ? 700 : 500, borderBottom: activeTab === 'quiz' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        onClick={() => setActiveTab('quiz')}
+                                    >
+                                        <MaterialIcon name="quiz" /> Assessment & Quiz
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`btn-ghost ${activeTab === 'qa' ? 'active' : ''}`}
+                                        style={{ fontWeight: activeTab === 'qa' ? 700 : 500, borderBottom: activeTab === 'qa' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        onClick={() => setActiveTab('qa')}
+                                    >
+                                        <MaterialIcon name="forum" /> Q&A Discussion
                                     </button>
                                     <button
                                         type="button"
@@ -358,6 +378,30 @@ const WatchLesson = () => {
                                         ) : (
                                             <p style={{ color: '#94a3b8', fontStyle: 'italic' }}>No additional notes provided for this lesson.</p>
                                         )}
+                                    </div>
+                                )}
+
+                                {activeTab === 'quiz' && (
+                                    <div className="lesson-quiz-tab fade-up">
+                                        <LessonQuiz
+                                            courseId={id}
+                                            lessonId={selectedLesson.id}
+                                            onQuizPassed={() => {
+                                                if (!selectedLessonCompleted) {
+                                                    markComplete(selectedLesson.id);
+                                                }
+                                            }}
+                                        />
+                                    </div>
+                                )}
+
+                                {activeTab === 'qa' && (
+                                    <div className="lesson-qa-tab fade-up">
+                                        <LessonQA
+                                            courseId={id}
+                                            lessonId={selectedLesson.id}
+                                            user={user}
+                                        />
                                     </div>
                                 )}
 

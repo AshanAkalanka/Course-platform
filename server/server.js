@@ -20,6 +20,9 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const noteRoutes = require('./routes/noteRoutes');
+const quizRoutes = require('./routes/quizRoutes');
+const orderRoutes = require('./routes/orderRoutes');
+const qaRoutes = require('./routes/qaRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -78,6 +81,9 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/notes', noteRoutes);
+app.use('/api/quizzes', quizRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/qa', qaRoutes);
 
 app.use(errorMiddleware);
 
