@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import MaterialIcon from './MaterialIcon';
 import { useAuth } from '../context/useAuth';
 
 const Footer = () => {
@@ -8,21 +7,6 @@ const Footer = () => {
     return (
         <footer className="site-footer">
             <div className="footer-inner">
-                <div className="footer-callout">
-                    <div>
-                        <span className="footer-callout-icon">
-                            <MaterialIcon name="support_agent" />
-                        </span>
-                        <div>
-                            <p>Need help with EduFlow?</p>
-                            <h2>Send us a message and tell us what you need.</h2>
-                        </div>
-                    </div>
-                    <Link to="/contact" className="footer-contact-link">
-                        Contact us <MaterialIcon name="arrow_forward" />
-                    </Link>
-                </div>
-
                 <div className="footer-top">
                     <div className="footer-brand-section">
                         <div className="footer-brand-header">
@@ -65,9 +49,8 @@ const Footer = () => {
                     </div>
                 </div>
 
-                <div className="footer-bottom">
-                    <p>&copy; {new Date().getFullYear()} EduFlow. All rights reserved.</p>
-                    <span>Online course management and learning</span>
+                <div className="footer-bottom" style={{ justifyContent: 'center', textAlign: 'center' }}>
+                    <p style={{ textAlign: 'center', margin: 0 }}>&copy; {new Date().getFullYear()} EduFlow. All rights reserved.</p>
                 </div>
             </div>
         </footer>
