@@ -39,6 +39,8 @@ const CalendarWidget = () => {
     const [events, setEvents] = useState([]);
     const [currentDate, setCurrentDate] = useState(new Date(2026, 10, 15)); // Nov 2026
     const [selectedEvent, setSelectedEvent] = useState(null);
+    const [selectedDayEvents, setSelectedDayEvents] = useState(null);
+    const [selectedDate, setSelectedDate] = useState(null);
 
     // Admin Modal State
     const [modalOpen, setModalOpen] = useState(false);
@@ -88,12 +90,15 @@ const CalendarWidget = () => {
 
     const calendarCells = [];
 
-    // Previous month filler days
+    // Previous month filler days (properly computed)
     for (let i = firstDayIndex - 1; i >= 0; i--) {
+        const dayNum = prevMonthDays - i;
+        const d = new Date(year, month - 1, dayNum);
+        const dateString = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         calendarCells.push({
-            day: prevMonthDays - i,
+            day: dayNum,
             isCurrentMonth: false,
-            dateString: `${year}-${String(month).padStart(2, '0')}-${String(prevMonthDays - i).padStart(2, '0')}`
+            dateString
         });
     }
 
@@ -111,23 +116,43 @@ const CalendarWidget = () => {
         });
     }
 
-    // Next month filler days to complete 35 cells
+    // Next month filler days (properly computed)
     const remaining = 35 - calendarCells.length;
     if (remaining > 0) {
         for (let i = 1; i <= remaining; i++) {
+            const d = new Date(year, month + 1, i);
+            const dateString = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             calendarCells.push({
                 day: i,
                 isCurrentMonth: false,
-                dateString: `${year}-${String(month + 2).padStart(2, '0')}-${String(i).padStart(2, '0')}`
+                dateString
             });
         }
     }
 
     const getEventsForDate = (dateStr) => {
+        if (!dateStr) return [];
         return events.filter((ev) => {
-            const evDate = ev.event_date.split('T')[0];
+            if (!ev.event_date) return false;
+            let evDate = '';
+            if (typeof ev.event_date === 'string') {
+                evDate = ev.event_date.split('T')[0];
+            } else if (ev.event_date instanceof Date) {
+                evDate = `${ev.event_date.getFullYear()}-${String(ev.event_date.getMonth() + 1).padStart(2, '0')}-${String(ev.event_date.getDate()).padStart(2, '0')}`;
+            }
             return evDate === dateStr;
         });
+    };
+
+    const formatEventDateDisplay = (dateStr) => {
+        if (!dateStr) return '';
+        const parts = String(dateStr).split('T')[0].split('-').map(Number);
+        if (parts.length === 3 && !isNaN(parts[0])) {
+            const [y, m, d] = parts;
+            const dateObj = new Date(y, m - 1, d);
+            return dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        return dateStr;
     };
 
     const handleOpenAddModal = (dateStr) => {
@@ -222,19 +247,25 @@ const CalendarWidget = () => {
                         const dayEvents = getEventsForDate(cell.dateString);
                         const hasEvent = dayEvents.length > 0;
                         const firstEvent = dayEvents[0];
+                        const isSelected = selectedDate === cell.dateString;
 
                         return (
                             <div
                                 key={idx}
-                                className={`calendar-corner-cell${!cell.isCurrentMonth ? ' corner-cell-muted' : ''}${cell.isToday ? ' corner-cell-today' : ''}`}
+                                className={`calendar-corner-cell${!cell.isCurrentMonth ? ' corner-cell-muted' : ''}${cell.isToday ? ' corner-cell-today' : ''}${isSelected ? ' corner-cell-selected' : ''}`}
                                 onClick={() => {
+                                    setSelectedDate(cell.dateString);
                                     if (hasEvent) {
-                                        setSelectedEvent(firstEvent);
-                                    } else if (isAdmin) {
-                                        handleOpenAddModal(cell.dateString);
+                                        if (dayEvents.length === 1) {
+                                            setSelectedEvent(firstEvent);
+                                        } else {
+                                            setSelectedDayEvents({ dateString: cell.dateString, events: dayEvents });
+                                        }
+                                    } else {
+                                        setSelectedDayEvents({ dateString: cell.dateString, events: [] });
                                     }
                                 }}
-                                title={hasEvent ? dayEvents.map(e => e.title).join(', ') : (isAdmin ? `Click to add event for ${cell.dateString}` : '')}
+                                title={hasEvent ? dayEvents.map(e => e.title).join(', ') : `Click to view ${cell.dateString}`}
                             >
                                 <span className="corner-day-num">{cell.day}</span>
                                 {hasEvent && (
@@ -248,6 +279,129 @@ const CalendarWidget = () => {
                     })}
                 </div>
             </div>
+
+            {/* Day Events Multi-View / Empty Date Modal */}
+            {selectedDayEvents && (
+                <div
+                    className="admin-modal-overlay"
+                    onClick={() => setSelectedDayEvents(null)}
+                    style={{ position: 'fixed', inset: 0, zIndex: 99999 }}
+                >
+                    <div
+                        className="event-detail-popup"
+                        onClick={(e) => e.stopPropagation()}
+                        style={{ borderTop: '5px solid #2563eb', maxWidth: '440px' }}
+                    >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <FiCalendar size={16} color="#2563eb" />
+                                <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a', fontWeight: 700 }}>
+                                    {formatEventDateDisplay(selectedDayEvents.dateString)}
+                                </h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedDayEvents(null)}
+                                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748b' }}
+                            >
+                                <FiX size={18} />
+                            </button>
+                        </div>
+
+                        {selectedDayEvents.events.length > 0 ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '340px', overflowY: 'auto' }}>
+                                {selectedDayEvents.events.map((ev) => (
+                                    <div
+                                        key={ev.id}
+                                        style={{
+                                            border: '1px solid #e2e8f0',
+                                            borderRadius: '10px',
+                                            padding: '12px 14px',
+                                            background: '#f8fafc',
+                                            borderLeft: `4px solid ${ev.color || '#2563eb'}`
+                                        }}
+                                    >
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
+                                            <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: ev.color || '#2563eb', color: '#ffffff' }}>
+                                                {ev.category}
+                                            </span>
+                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', color: '#64748b' }}>
+                                                <FiClock size={12} /> {ev.event_time}
+                                            </span>
+                                        </div>
+                                        <h4 style={{ margin: '0 0 4px', fontSize: '0.96rem', fontWeight: 700, color: '#0f172a' }}>
+                                            {ev.title}
+                                        </h4>
+                                        {ev.description && (
+                                            <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: '#475569', lineHeight: 1.5 }}>
+                                                {ev.description}
+                                            </p>
+                                        )}
+                                        {isAdmin && (
+                                            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        handleDeleteEvent(ev.id, e);
+                                                        setSelectedDayEvents(null);
+                                                    }}
+                                                    style={{
+                                                        background: '#fef2f2',
+                                                        color: '#dc2626',
+                                                        border: '1px solid #fecaca',
+                                                        borderRadius: '6px',
+                                                        padding: '4px 10px',
+                                                        fontSize: '0.74rem',
+                                                        fontWeight: 600,
+                                                        cursor: 'pointer',
+                                                        display: 'inline-flex',
+                                                        alignItems: 'center',
+                                                        gap: '4px'
+                                                    }}
+                                                >
+                                                    <FiTrash2 size={12} /> Delete
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div style={{ textAlign: 'center', padding: '24px 16px', color: '#64748b' }}>
+                                <FiInfo size={28} color="#94a3b8" style={{ marginBottom: '8px' }} />
+                                <p style={{ margin: '0 0 16px', fontSize: '0.88rem' }}>
+                                    No academic sessions, workshops, or deadlines scheduled for this date.
+                                </p>
+                                {isAdmin && (
+                                    <button
+                                        type="button"
+                                        className="btn-primary"
+                                        onClick={() => {
+                                            const d = selectedDayEvents.dateString;
+                                            setSelectedDayEvents(null);
+                                            handleOpenAddModal(d);
+                                        }}
+                                        style={{ fontSize: '0.82rem', padding: '7px 16px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                                    >
+                                        <FiPlus size={14} /> Schedule Event for this Date
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
+                            <button
+                                type="button"
+                                className="btn-secondary"
+                                onClick={() => setSelectedDayEvents(null)}
+                                style={{ borderRadius: '8px', padding: '6px 16px', fontSize: '0.82rem' }}
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Event Detail Modal (Popup when user clicks an event day) */}
             {selectedEvent && (
@@ -290,7 +444,7 @@ const CalendarWidget = () => {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', color: '#64748b', fontSize: '0.84rem', marginBottom: '14px' }}>
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                                 <FiCalendar size={13} color={selectedEvent.color} />
-                                {new Date(selectedEvent.event_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                {formatEventDateDisplay(selectedEvent.event_date)}
                             </span>
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                                 <FiClock size={13} color={selectedEvent.color} />

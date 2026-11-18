@@ -4,7 +4,9 @@ const pool = require('../config/db');
 const getEvents = async (req, res) => {
     try {
         const [rows] = await pool.execute(
-            'SELECT * FROM academic_events ORDER BY event_date ASC, event_time ASC'
+            `SELECT id, title, DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date, event_time, category, color, description, created_by, created_at 
+             FROM academic_events 
+             ORDER BY event_date ASC, event_time ASC`
         );
         res.json(rows);
     } catch (error) {
@@ -36,7 +38,11 @@ const createEvent = async (req, res) => {
             ]
         );
 
-        const [newEvent] = await pool.execute('SELECT * FROM academic_events WHERE id = ?', [result.insertId]);
+        const [newEvent] = await pool.execute(
+            `SELECT id, title, DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date, event_time, category, color, description, created_by, created_at 
+             FROM academic_events WHERE id = ?`,
+            [result.insertId]
+        );
         res.status(201).json(newEvent[0]);
     } catch (error) {
         console.error('createEvent error:', error);
@@ -57,7 +63,11 @@ const updateEvent = async (req, res) => {
             [title, event_date, event_time, category, color, description, id]
         );
 
-        const [updated] = await pool.execute('SELECT * FROM academic_events WHERE id = ?', [id]);
+        const [updated] = await pool.execute(
+            `SELECT id, title, DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date, event_time, category, color, description, created_by, created_at 
+             FROM academic_events WHERE id = ?`,
+            [id]
+        );
         if (updated.length === 0) {
             return res.status(404).json({ message: 'Event not found' });
         }
