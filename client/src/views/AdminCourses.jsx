@@ -466,7 +466,7 @@ const AdminCourses = () => {
                                 <input
                                     type="text"
                                     name="instructor"
-                                    placeholder="e.g. Dr. Sarah Chen"
+                                    placeholder="e.g. Instructor 1"
                                     value={form.instructor}
                                     onChange={handleChange}
                                 />

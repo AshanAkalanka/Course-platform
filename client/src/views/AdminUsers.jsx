@@ -372,7 +372,7 @@ const AdminUsers = () => {
                         <span>Instructor Full Name *</span>
                         <input
                             type="text"
-                            placeholder="e.g. Dr. Alexander Vance"
+                            placeholder="e.g. Instructor 1"
                             value={instructorForm.name}
                             onChange={(e) => setInstructorForm({ ...instructorForm, name: e.target.value })}
                             required
