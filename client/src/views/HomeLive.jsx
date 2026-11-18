@@ -6,6 +6,7 @@ import CourseCard from '../components/CourseCard';
 import MaterialIcon from '../components/MaterialIcon';
 import ShowcaseHero from '../components/ShowcaseHero';
 import CalendarWidget from '../components/CalendarWidget';
+import FAQSection from '../components/FAQSection';
 import { CourseCardSkeleton } from '../components/Skeleton';
 import { useAuth } from '../context/useAuth';
 import {
@@ -641,6 +642,9 @@ const HomeLive = () => {
                             </div>
                         </div>
                     </section>
+
+                    {/* 6. Frequently Asked Questions Accordion */}
+                    <FAQSection />
                 </div>
             </main>
         </div>
