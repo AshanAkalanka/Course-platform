@@ -70,48 +70,111 @@ const AdminNotifications = () => {
                 wide
                 disableClose={loading}
             >
-                <div className="admin-notification-layout admin-notification-modal-layout">
-                    <div className="admin-form admin-notification-composer">
-                    {error && <Alert type="error" message={error} />}
-                    <form onSubmit={handleSubmit} className="notif-admin-form">
-                    <input
-                        type="text"
-                        name="title"
-                        placeholder="Notification Title"
-                        value={form.title}
-                        onChange={handleChange}
-                        required
-                        className="notif-input"
-                    />
+                <div className="admin-notification-layout admin-notification-modal-layout" style={{ padding: '24px', display: 'grid', gridTemplateColumns: 'minmax(0, 1.15fr) minmax(280px, 0.85fr)', gap: '28px', alignItems: 'start' }}>
+                    <div className="admin-notification-composer-clean" style={{ background: 'transparent', border: 'none', boxShadow: 'none', padding: 0 }}>
+                        {error && <Alert type="error" message={error} />}
+                        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px', border: 'none', background: 'transparent', padding: 0, boxShadow: 'none' }}>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                                    Notification Title
+                                </label>
+                                <input
+                                    type="text"
+                                    name="title"
+                                    placeholder="Enter notification title..."
+                                    value={form.title}
+                                    onChange={handleChange}
+                                    required
+                                    className="notif-input notif-input-refined"
+                                    style={{
+                                        width: '100%',
+                                        borderRadius: '10px',
+                                        border: '1px solid #e2e8f0',
+                                        background: '#ffffff',
+                                        padding: '12px 16px',
+                                        fontSize: '0.92rem',
+                                        color: '#0f172a',
+                                        outline: 'none',
+                                        boxShadow: 'none',
+                                        boxSizing: 'border-box'
+                                    }}
+                                />
+                            </div>
 
-                    <textarea
-                        name="message"
-                        placeholder="Notification Message"
-                        value={form.message}
-                        onChange={handleChange}
-                        required
-                        rows="4"
-                        className="notif-input"
-                    ></textarea>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                                    Notification Message
+                                </label>
+                                <textarea
+                                    name="message"
+                                    placeholder="Write your announcement or platform message here..."
+                                    value={form.message}
+                                    onChange={handleChange}
+                                    required
+                                    rows="4"
+                                    className="notif-input notif-input-refined"
+                                    style={{
+                                        width: '100%',
+                                        borderRadius: '10px',
+                                        border: '1px solid #e2e8f0',
+                                        background: '#ffffff',
+                                        padding: '12px 16px',
+                                        fontSize: '0.92rem',
+                                        color: '#0f172a',
+                                        outline: 'none',
+                                        boxShadow: 'none',
+                                        resize: 'vertical',
+                                        fontFamily: 'inherit',
+                                        boxSizing: 'border-box',
+                                        lineHeight: 1.5
+                                    }}
+                                ></textarea>
+                            </div>
 
-                    <label className="checkbox-label admin-urgent-toggle">
-                        <input
-                            type="checkbox"
-                            name="isUrgent"
-                            checked={form.isUrgent}
-                            onChange={handleChange}
-                        />
-                        <span><strong>Mark as urgent</strong><small>Displays a high-priority alert to users.</small></span>
-                    </label>
+                            <label className="checkbox-label admin-urgent-toggle" style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '12px',
+                                padding: '12px 14px',
+                                border: '1px solid #e2e8f0',
+                                borderRadius: '10px',
+                                background: '#f8fafc',
+                                cursor: 'pointer'
+                            }}>
+                                <input
+                                    type="checkbox"
+                                    name="isUrgent"
+                                    checked={form.isUrgent}
+                                    onChange={handleChange}
+                                    style={{ width: '18px', height: '18px', accentColor: '#2563eb', cursor: 'pointer' }}
+                                />
+                                <span>
+                                    <strong style={{ display: 'block', fontSize: '0.88rem', color: '#0f172a' }}>Mark as urgent</strong>
+                                    <small style={{ fontSize: '0.78rem', color: '#64748b' }}>Displays a high-priority alert badge to users.</small>
+                                </span>
+                            </label>
 
-                    <div className="admin-form-actions">
-                        <button type="button" className="btn-secondary" onClick={() => { setIsNotificationModalOpen(false); setForm({ title: '', message: '', isUrgent: false }); }} disabled={loading}>Cancel</button>
-                        <button type="submit" className="btn-primary" disabled={loading}>
-                            <MaterialIcon name="campaign" /> {loading ? 'Sending...' : 'Send Notification'}
-                        </button>
+                            <div className="admin-form-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
+                                    onClick={() => { setIsNotificationModalOpen(false); setForm({ title: '', message: '', isUrgent: false }); }}
+                                    disabled={loading}
+                                    style={{ borderRadius: '8px', padding: '9px 18px', fontSize: '0.88rem' }}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="btn-primary"
+                                    disabled={loading}
+                                    style={{ borderRadius: '8px', padding: '9px 20px', fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                                >
+                                    <MaterialIcon name="campaign" /> {loading ? 'Sending...' : 'Send Notification'}
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                    </form>
-                </div>
 
                 <aside className={`admin-notification-preview${form.isUrgent ? ' urgent' : ''}`}>
                     <div className="admin-preview-heading"><span>Live preview</span><small>Recipient view</small></div>

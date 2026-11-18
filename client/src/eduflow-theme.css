@@ -10026,3 +10026,35 @@ textarea:focus {
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05) !important;
   flex-shrink: 0 !important;
 }
+
+/* ==========================================================================
+   ADMIN NOTIFICATION MODAL OUTLINES CLEANUP
+   ========================================================================== */
+.admin-notification-modal-layout .admin-notification-composer,
+.admin-notification-modal-layout .notif-admin-form,
+.admin-notification-composer-clean {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.notif-input-refined,
+.admin-notification-modal-layout .notif-input,
+.admin-notification-modal-layout input[type="text"] {
+  border-radius: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.notif-input-refined:focus,
+.admin-notification-modal-layout .notif-input:focus,
+.admin-notification-modal-layout input[type="text"]:focus,
+.admin-notification-modal-layout textarea:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+  outline: none !important;
+}
