@@ -1,0 +1,24 @@
+{
+  "name": "EduFlow - Online Learning Platform",
+  "short_name": "EduFlow",
+  "description": "Learn Online, Achieve More with EduFlow interactive courses and structured lessons.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/eduflow-favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/eduflow-favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,444 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import api, { getErrorMessage } from '../api/axios';
+import Alert from '../components/Alert';
+import { getVideoSource } from '../utils/video';
+import MaterialIcon from '../components/MaterialIcon';
+import CertificateModal from '../components/CertificateModal';
+
+const WatchLesson = () => {
+    const { id } = useParams();
+    const [course, setCourse] = useState(null);
+    const [selectedLesson, setSelectedLesson] = useState(null);
+    const [progress, setProgress] = useState({
+        completedLessonIds: [],
+        percentage: 0
+    });
+    const [loading, setLoading] = useState(true);
+    const [notEnrolled, setNotEnrolled] = useState(false);
+    const [message, setMessage] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
+    const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'notes' | 'materials'
+    const [lessonNote, setLessonNote] = useState('');
+    const [notesSavedNotice, setNotesSavedNotice] = useState(false);
+    const [materials, setMaterials] = useState([]);
+    const [certificate, setCertificate] = useState(null);
+    const [isCertModalOpen, setIsCertModalOpen] = useState(false);
+    const [certLoading, setCertLoading] = useState(false);
+
+    const videoSource = selectedLesson ? getVideoSource(selectedLesson.video_url) : { type: 'invalid', src: null };
+
+    useEffect(() => {
+        const loadCourse = async () => {
+            try {
+                const res = await api.get(`/courses/${id}`);
+                setCourse(res.data);
+            } catch (error) {
+                setErrorMessage(getErrorMessage(error));
+            }
+        };
+
+        const loadProgress = async () => {
+            try {
+                const res = await api.get(`/progress/course/${id}`);
+                setProgress(res.data);
+                setNotEnrolled(false);
+            } catch (error) {
+                if (error.response?.status === 403) {
+                    setNotEnrolled(true);
+                } else {
+                    setErrorMessage(getErrorMessage(error));
+                }
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        const loadMaterials = async () => {
+            try {
+                const res = await api.get(`/materials/${id}`);
+                setMaterials(res.data || []);
+            } catch {
+                setMaterials([]);
+            }
+        };
+
+        void loadCourse();
+        void loadProgress();
+        void loadMaterials();
+    }, [id]);
+
+    // Load saved note from server, fallback to localStorage
+    useEffect(() => {
+        if (!selectedLesson) return;
+        const localNote = localStorage.getItem(`eduflow_note_${id}_${selectedLesson.id}`) || '';
+        setLessonNote(localNote);
+        setNotesSavedNotice(false);
+
+        api.get(`/notes/${id}/${selectedLesson.id}`)
+            .then((res) => {
+                if (res.data?.note !== undefined) {
+                    const activeNote = res.data.note || localNote;
+                    setLessonNote(activeNote);
+                    if (activeNote) {
+                        localStorage.setItem(`eduflow_note_${id}_${selectedLesson.id}`, activeNote);
+                    }
+                }
+            })
+            .catch(() => {});
+    }, [id, selectedLesson]);
+
+    const handleSaveNote = async () => {
+        if (!selectedLesson) return;
+        localStorage.setItem(`eduflow_note_${id}_${selectedLesson.id}`, lessonNote);
+        try {
+            await api.put(`/notes/${id}/${selectedLesson.id}`, { note: lessonNote });
+        } catch (_) {}
+        setNotesSavedNotice(true);
+        setTimeout(() => setNotesSavedNotice(false), 3000);
+    };
+
+    const handleFetchCertificate = async () => {
+        try {
+            setCertLoading(true);
+            const res = await api.get(`/progress/certificate/${id}`);
+            setCertificate(res.data);
+            setIsCertModalOpen(true);
+        } catch (error) {
+            setErrorMessage(getErrorMessage(error));
+        } finally {
+            setCertLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (!course?.lessons?.length) {
+            return;
+        }
+
+        const currentStillExists = course.lessons.some((lesson) => lesson.id === selectedLesson?.id);
+        if (currentStillExists) {
+            return;
+        }
+
+        const firstIncompleteLesson = course.lessons.find(
+            (lesson) => !progress.completedLessonIds.includes(lesson.id)
+        );
+
+        setSelectedLesson(firstIncompleteLesson || course.lessons[0]);
+    }, [course, progress.completedLessonIds, selectedLesson]);
+
+    const selectedLessonIndex = course?.lessons?.findIndex((lesson) => lesson.id === selectedLesson?.id) ?? -1;
+    const previousLesson = selectedLessonIndex > 0 ? course?.lessons[selectedLessonIndex - 1] : null;
+    const nextLesson = selectedLessonIndex >= 0 && selectedLessonIndex < (course?.lessons?.length ?? 0) - 1
+        ? course?.lessons[selectedLessonIndex + 1]
+        : null;
+    const completedCount = progress.completedLessonIds.length;
+    const totalLessons = course?.lessons?.length || 0;
+    const selectedLessonCompleted = selectedLesson ? progress.completedLessonIds.includes(selectedLesson.id) : false;
+
+    const markComplete = async (lessonId) => {
+        if (progress.completedLessonIds.includes(lessonId)) {
+            setMessage('This lesson is already completed.');
+            return;
+        }
+
+        try {
+            await api.post('/progress/complete', {
+                course_id: id,
+                lesson_id: lessonId
+            });
+            setMessage(nextLesson ? 'Lesson completed. Your next lesson is ready.' : 'Lesson completed. You reached the end of this course.');
+            const res = await api.get(`/progress/course/${id}`);
+            setProgress(res.data);
+            if (nextLesson) setSelectedLesson(nextLesson);
+        } catch (error) {
+            setErrorMessage(getErrorMessage(error));
+        }
+    };
+
+    if (loading && !course) return <div className="page"><div className="loading-panel"></div></div>;
+
+    if (notEnrolled) {
+        return (
+            <main className="page">
+                <div className="empty-state fade-up" style={{ maxWidth: '580px', margin: '48px auto', textAlign: 'center', padding: '40px 24px', background: '#ffffff', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}>
+                    <div style={{ color: '#d97706', marginBottom: '16px' }}>
+                        <MaterialIcon name="lock" filled style={{ fontSize: '48px' }} />
+                    </div>
+                    <h2 style={{ fontSize: '1.5rem', marginBottom: '8px' }}>Course Access Restricted</h2>
+                    <p style={{ color: '#64748b', marginBottom: '24px', lineHeight: 1.6 }}>
+                        You must have an approved enrollment to watch lessons and mark progress in <strong>{course?.title || 'this course'}</strong>.
+                    </p>
+                    <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                        <Link to={`/courses/${id}`} className="btn-primary">
+                            <MaterialIcon name="school" /> Check Status / Enroll
+                        </Link>
+                        <Link to="/courses" className="btn-secondary">
+                            Browse Catalog
+                        </Link>
+                    </div>
+                </div>
+            </main>
+        );
+    }
+
+    if (!course) return <div className="page"><div className="empty-state">Unable to load lessons.</div></div>;
+
+    const getFileUrl = (path) => `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'}${path}`;
+
+    return (
+        <main className="page lesson-watch-page">
+            <div className="page-header">
+                <p className="eyebrow">Watch lessons</p>
+                <h2>{course.title}</h2>
+                <p className="page-subtitle">Choose a lesson, watch the content, and mark progress as you complete each step.</p>
+                <Link to="/my-learning" className="page-header-link"><MaterialIcon name="arrow_back" /> My learning</Link>
+            </div>
+
+            <Alert type="success" message={message} />
+            <Alert type="error" message={errorMessage} />
+
+            {progress.percentage >= 100 && (
+                <section className="fade-up" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', color: '#ffffff', padding: '16px 24px', borderRadius: '12px', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <span style={{ fontSize: '28px', display: 'flex' }}><MaterialIcon name="military_tech" filled /></span>
+                        <div>
+                            <strong style={{ fontSize: '1.05rem', display: 'block' }}>Course Completed! 100% Achieved</strong>
+                            <span style={{ fontSize: '0.85rem', opacity: 0.9 }}>Congratulations! You have completed all lessons in this course.</span>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleFetchCertificate}
+                        disabled={certLoading}
+                        style={{ background: '#ffffff', color: '#047857', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                    >
+                        <MaterialIcon name="workspace_premium" filled />
+                        {certLoading ? 'Generating...' : 'View Certificate'}
+                    </button>
+                </section>
+            )}
+
+            <section className="lesson-progress-panel fade-up" aria-label="Course progress">
+                <div>
+                    <span className="lesson-progress-icon"><MaterialIcon name="monitoring" /></span>
+                    <div><p>Course progress</p><strong>{completedCount} of {totalLessons} lessons completed</strong></div>
+                </div>
+                <div className="lesson-progress-meter"><span style={{ width: `${progress.percentage}%` }} /></div>
+                <b>{progress.percentage}%</b>
+            </section>
+
+            <div className="watch-page-layout">
+                <div className="lesson-sidebar fade-up">
+                    <div className="lesson-sidebar-heading"><div><p className="eyebrow">Course content</p><h3>Lessons</h3></div><span>{totalLessons}</span></div>
+                    {course.lessons?.map((lesson) => {
+                        const completed = progress.completedLessonIds.includes(lesson.id);
+
+                        return (
+                            <button
+                                type="button"
+                                key={lesson.id}
+                                className={`lesson-item ${selectedLesson?.id === lesson.id ? 'active-lesson' : ''}`}
+                                onClick={() => {
+                                    setSelectedLesson(lesson);
+                                    setMessage('');
+                                }}
+                            >
+                                <span className={`lesson-number ${completed ? 'complete' : ''}`}>{completed ? <MaterialIcon name="check" /> : lesson.lesson_order}</span>
+                                <span className="lesson-item-copy"><strong>{lesson.title}</strong><small>{completed ? 'Completed' : selectedLesson?.id === lesson.id ? 'Now playing' : 'Not completed'}</small></span>
+                                <MaterialIcon name="chevron_right" />
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div className="lesson-player fade-up">
+                    {selectedLesson ? (
+                        <>
+                            {videoSource.type === 'embed' && videoSource.src ? (
+                                <iframe
+                                    width="100%"
+                                    height="420"
+                                    src={videoSource.src}
+                                    title={selectedLesson.title}
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    referrerPolicy="strict-origin-when-cross-origin"
+                                    allowFullScreen
+                                ></iframe>
+                            ) : null}
+
+                            {videoSource.type === 'video' && videoSource.src ? (
+                                <video className="lesson-video" controls preload="metadata">
+                                    <source src={videoSource.src} />
+                                    Your browser does not support the video tag.
+                                </video>
+                            ) : null}
+
+                            {videoSource.type === 'link' && videoSource.src ? (
+                                <div className="empty-state">
+                                    <p style={{ marginBottom: '12px' }}>
+                                        This video host does not support direct inline playback here.
+                                    </p>
+                                    <a className="btn-primary" href={videoSource.src} target="_blank" rel="noreferrer">
+                                        <MaterialIcon name="open_in_new" /> Open Video
+                                    </a>
+                                </div>
+                            ) : (
+                                videoSource.type === 'invalid' && (
+                                    <div className="empty-state">
+                                        This lesson does not have a valid video URL yet.
+                                    </div>
+                                )
+                            )}
+
+                            <div className="lesson-player-heading">
+                                <div><p className="eyebrow">Lesson {selectedLesson.lesson_order}</p><h3>{selectedLesson.title}</h3></div>
+                                {selectedLessonCompleted && <span><MaterialIcon name="check_circle" filled /> Completed</span>}
+                            </div>
+                            
+                            <div className="lesson-player-actions">
+                                <button
+                                    className="btn-ghost"
+                                    onClick={() => previousLesson && setSelectedLesson(previousLesson)}
+                                    disabled={!previousLesson}
+                                >
+                                    <MaterialIcon name="arrow_back" /> Previous Lesson
+                                </button>
+                                <button
+                                    className="btn-primary"
+                                    onClick={() => markComplete(selectedLesson.id)}
+                                    disabled={selectedLessonCompleted}
+                                >
+                                    <MaterialIcon name="check_circle" /> {selectedLessonCompleted ? 'Lesson completed' : 'Mark as complete'}
+                                </button>
+                                <button
+                                    className="btn-ghost"
+                                    onClick={() => nextLesson && setSelectedLesson(nextLesson)}
+                                    disabled={!nextLesson}
+                                >
+                                    Next Lesson <MaterialIcon name="arrow_forward" />
+                                </button>
+                            </div>
+
+                            {/* Lesson Workspace Tabs: Notes & Materials */}
+                            <div style={{ marginTop: '32px', borderTop: '1px solid #e2e8f0', paddingTop: '20px' }}>
+                                <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px', marginBottom: '16px' }}>
+                                    <button
+                                        type="button"
+                                        className={`btn-ghost ${activeTab === 'overview' ? 'active' : ''}`}
+                                        style={{ fontWeight: activeTab === 'overview' ? 700 : 500, borderBottom: activeTab === 'overview' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        onClick={() => setActiveTab('overview')}
+                                    >
+                                        <MaterialIcon name="notes" /> Overview & Content
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`btn-ghost ${activeTab === 'notes' ? 'active' : ''}`}
+                                        style={{ fontWeight: activeTab === 'notes' ? 700 : 500, borderBottom: activeTab === 'notes' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        onClick={() => setActiveTab('notes')}
+                                    >
+                                        <MaterialIcon name="edit_note" /> My Personal Notes
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`btn-ghost ${activeTab === 'materials' ? 'active' : ''}`}
+                                        style={{ fontWeight: activeTab === 'materials' ? 700 : 500, borderBottom: activeTab === 'materials' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        onClick={() => setActiveTab('materials')}
+                                    >
+                                        <MaterialIcon name="folder_open" /> Resources & Materials ({materials.length})
+                                    </button>
+                                </div>
+
+                                {activeTab === 'overview' && (
+                                    <div className="lesson-overview-tab">
+                                        {selectedLesson.content ? (
+                                            <p style={{ lineHeight: 1.7, color: '#334155', whiteSpace: 'pre-wrap' }}>{selectedLesson.content}</p>
+                                        ) : (
+                                            <p style={{ color: '#94a3b8', fontStyle: 'italic' }}>No additional notes provided for this lesson.</p>
+                                        )}
+                                    </div>
+                                )}
+
+                                {activeTab === 'notes' && (
+                                    <div className="lesson-notes-tab">
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                            <label htmlFor="student-lesson-note" style={{ fontSize: '0.88rem', fontWeight: 600, color: '#475569' }}>
+                                                Notes for Lesson {selectedLesson.lesson_order}: {selectedLesson.title}
+                                            </label>
+                                            {notesSavedNotice && (
+                                                <span style={{ fontSize: '0.82rem', color: '#16a34a', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                                    <MaterialIcon name="check" /> Note saved locally
+                                                </span>
+                                            )}
+                                        </div>
+                                        <textarea
+                                            id="student-lesson-note"
+                                            rows="5"
+                                            placeholder="Write your study notes, reminders, or code snippets here..."
+                                            value={lessonNote}
+                                            onChange={(e) => setLessonNote(e.target.value)}
+                                            style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontFamily: 'inherit', fontSize: '0.92rem', resize: 'vertical' }}
+                                        />
+                                        <div style={{ marginTop: '8px', display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                            <button type="button" className="btn-primary" onClick={handleSaveNote} style={{ padding: '8px 18px', fontSize: '0.88rem' }}>
+                                                <MaterialIcon name="save" /> Save Note
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {activeTab === 'materials' && (
+                                    <div className="lesson-materials-tab">
+                                        {materials.length === 0 ? (
+                                            <div className="empty-state" style={{ padding: '24px' }}>
+                                                <p>No downloadable materials have been uploaded for this course yet.</p>
+                                            </div>
+                                        ) : (
+                                            <div style={{ display: 'grid', gap: '10px' }}>
+                                                {materials.map((mat) => (
+                                                    <div key={mat.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                            <span style={{ color: mat.type === 'pdf' ? '#ef4444' : mat.type === 'video' ? '#8b5cf6' : '#2563eb' }}>
+                                                                <MaterialIcon name={mat.type === 'pdf' ? 'picture_as_pdf' : mat.type === 'notice' ? 'campaign' : 'description'} />
+                                                            </span>
+                                                            <div>
+                                                                <strong style={{ fontSize: '0.95rem', color: '#1e293b' }}>{mat.title}</strong>
+                                                                {mat.content && <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '2px 0 0' }}>{mat.content}</p>}
+                                                            </div>
+                                                        </div>
+                                                        {mat.file_path && (
+                                                            <a
+                                                                href={getFileUrl(mat.file_path)}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                className="btn-secondary"
+                                                                style={{ padding: '6px 14px', fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                                            >
+                                                                <MaterialIcon name="download" /> Download
+                                                            </a>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </>
+                    ) : (
+                        <p>No lesson selected</p>
+                    )}
+                </div>
+            </div>
+
+            <CertificateModal
+                open={isCertModalOpen}
+                onClose={() => setIsCertModalOpen(false)}
+                certificate={certificate}
+            />
+        </main>
+    );
+};
+
+export default WatchLesson;

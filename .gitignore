@@ -1,0 +1,71 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Production builds & cache
+dist/
+client/dist/
+server/dist/
+build/
+coverage/
+.vite/
+client/.next/
+.next/
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+server/.env
+server/.env.*
+
+# User uploaded images, videos & media files
+server/uploads/*
+!server/uploads/.gitkeep
+uploads/
+*/uploads/
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.wmv
+*.webm
+*.flv
+
+# User uploads: ignore all uploaded files except source website assets
+server/uploads/**/*
+!server/uploads/.gitkeep
+
+# Preserve all website brand assets, logos, and UI imagery in src/assets and public
+!client/src/assets/
+!client/src/assets/**
+!client/public/eduflow-favicon.png
+!client/public/manifest.json
+!client/public/sw.js
+
+# Logs & debugging
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE & OS files
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+tmp/
+temp/
