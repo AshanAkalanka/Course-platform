@@ -9964,3 +9964,65 @@ textarea:focus {
   max-width: 100% !important;
 }
 
+
+/* ==========================================================================
+   ADMIN SIDEBAR SEARCH (VERCEL / LINEAR STYLE REFINED)
+   ========================================================================== */
+.vercel-search-wrap {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  margin-bottom: 16px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  transition: all 0.2s ease !important;
+  box-sizing: border-box !important;
+}
+
+.vercel-search-wrap:focus-within {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+}
+
+.vercel-search-icon {
+  color: #64748b !important;
+  margin-right: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+.vercel-search-input {
+  width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  font-size: 0.85rem !important;
+  color: #0f172a !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.vercel-search-input::placeholder {
+  color: #94a3b8 !important;
+  font-size: 0.85rem !important;
+}
+
+.vercel-search-kbd {
+  font-size: 0.68rem !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 4px !important;
+  padding: 2px 6px !important;
+  color: #64748b !important;
+  font-weight: 600 !important;
+  font-family: inherit !important;
+  line-height: 1 !important;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05) !important;
+  flex-shrink: 0 !important;
+}

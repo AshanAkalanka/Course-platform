@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import {
     FiSearch,
@@ -36,6 +36,27 @@ const AdminShell = () => {
     const [adminSearch, setAdminSearch] = useState('');
     const [adminFilter, setAdminFilter] = useState('All');
     const [filterMenuOpen, setFilterMenuOpen] = useState(false);
+    const searchRef = useRef(null);
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'f' || e.key === 'F') {
+                const activeTag = document.activeElement?.tagName?.toLowerCase();
+                if (activeTag !== 'input' && activeTag !== 'textarea') {
+                    e.preventDefault();
+                    searchRef.current?.focus();
+                }
+            } else if (e.key === 'Escape') {
+                if (document.activeElement === searchRef.current) {
+                    setSearchTerm('');
+                    searchRef.current?.blur();
+                }
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, []);
 
     const allowedNav = navItems.filter((item) => !item.roles || item.roles.includes(user?.role || 'admin'));
     const filteredNav = allowedNav.filter((item) =>
@@ -49,16 +70,63 @@ const AdminShell = () => {
             {/* Left Minimalist Vercel-Style Sidebar */}
             <aside className="vercel-admin-sidebar">
                 {/* Search Bar with Keyboard Shortcut Badge */}
-                <div className="vercel-search-wrap">
-                    <FiSearch size={14} className="vercel-search-icon" />
+                <div
+                    className="vercel-search-wrap"
+                    style={{
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        background: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '8px',
+                        padding: '6px 10px',
+                        marginBottom: '16px',
+                        boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
+                        gap: '8px',
+                        boxSizing: 'border-box'
+                    }}
+                >
+                    <FiSearch size={14} className="vercel-search-icon" style={{ color: '#64748b', flexShrink: 0 }} />
                     <input
+                        ref={searchRef}
                         type="search"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder="Find page..."
                         className="vercel-search-input"
+                        style={{
+                            width: '100%',
+                            background: 'transparent',
+                            border: 'none',
+                            outline: 'none',
+                            boxShadow: 'none',
+                            borderRadius: 0,
+                            padding: 0,
+                            margin: 0,
+                            height: 'auto',
+                            minHeight: 0,
+                            fontSize: '0.84rem',
+                            color: '#0f172a'
+                        }}
                     />
-                    <kbd className="vercel-search-kbd">F</kbd>
+                    <kbd
+                        className="vercel-search-kbd"
+                        style={{
+                            fontSize: '0.68rem',
+                            background: '#f8fafc',
+                            border: '1px solid #cbd5e1',
+                            borderRadius: '4px',
+                            padding: '2px 6px',
+                            color: '#64748b',
+                            fontWeight: 600,
+                            fontFamily: 'inherit',
+                            lineHeight: 1,
+                            boxShadow: '0 1px 1px rgba(0, 0, 0, 0.05)',
+                            flexShrink: 0
+                        }}
+                    >
+                        F
+                    </kbd>
                 </div>
 
                 {/* Primary Nav Items */}
