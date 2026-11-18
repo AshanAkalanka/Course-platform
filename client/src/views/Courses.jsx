@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { FiBookOpen, FiLayers, FiAward } from 'react-icons/fi';
 import api, { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert';
 import CourseCard from '../components/CourseCard';
@@ -102,10 +103,122 @@ const Courses = () => {
 
             <Alert type="error" message={errorMessage} />
 
-            <div className="catalog-overview fade-up" aria-label="Catalog summary">
-                <div className="catalog-overview-card"><strong>{allCourses.length}</strong><span>Courses available</span></div>
-                <div className="catalog-overview-card"><strong>{categories.length}</strong><span>Categories</span></div>
-                <div className="catalog-overview-card"><strong>{levels.length}</strong><span>Learning levels</span></div>
+            <div className="catalog-overview fade-up" aria-label="Catalog summary" style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                gap: '18px',
+                marginBottom: '28px'
+            }}>
+                <div style={{
+                    background: '#ffffff',
+                    borderRadius: '16px',
+                    border: '1px solid #e2e8f0',
+                    padding: '20px 24px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '18px',
+                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                    transition: 'all 0.2s ease'
+                }}>
+                    <div style={{
+                        width: '54px',
+                        height: '54px',
+                        borderRadius: '14px',
+                        background: '#eff6ff',
+                        border: '1px solid #bfdbfe',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                    }}>
+                        <FiBookOpen size={24} color="#2563eb" />
+                    </div>
+                    <div>
+                        <div style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>
+                            {allCourses.length}
+                        </div>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1e293b', marginTop: '4px' }}>
+                            Courses Available
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '2px' }}>
+                            Comprehensive syllabus & labs
+                        </div>
+                    </div>
+                </div>
+
+                <div style={{
+                    background: '#ffffff',
+                    borderRadius: '16px',
+                    border: '1px solid #e2e8f0',
+                    padding: '20px 24px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '18px',
+                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                    transition: 'all 0.2s ease'
+                }}>
+                    <div style={{
+                        width: '54px',
+                        height: '54px',
+                        borderRadius: '14px',
+                        background: '#f5f3ff',
+                        border: '1px solid #ddd6fe',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                    }}>
+                        <FiLayers size={24} color="#7c3aed" />
+                    </div>
+                    <div>
+                        <div style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>
+                            {categories.length}
+                        </div>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1e293b', marginTop: '4px' }}>
+                            Learning Tracks
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '2px' }}>
+                            Frontend, Cloud, AI & Data
+                        </div>
+                    </div>
+                </div>
+
+                <div style={{
+                    background: '#ffffff',
+                    borderRadius: '16px',
+                    border: '1px solid #e2e8f0',
+                    padding: '20px 24px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '18px',
+                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                    transition: 'all 0.2s ease'
+                }}>
+                    <div style={{
+                        width: '54px',
+                        height: '54px',
+                        borderRadius: '14px',
+                        background: '#ecfdf5',
+                        border: '1px solid #a7f3d0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                    }}>
+                        <FiAward size={24} color="#059669" />
+                    </div>
+                    <div>
+                        <div style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>
+                            {levels.length || 4}
+                        </div>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1e293b', marginTop: '4px' }}>
+                            Proficiency Levels
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '2px' }}>
+                            Beginner through Advanced
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <form className="filter-bar catalog-filter-panel fade-up" onSubmit={(event) => event.preventDefault()} style={{ borderRadius: '24px' }}>
@@ -179,7 +292,10 @@ const Courses = () => {
                 </div>
             </div>
 
-            <div className={`course-grid catalog-course-results ${view === 'list' ? 'catalog-list-view' : ''}`}>
+            <div
+                className={`course-grid catalog-course-results ${view === 'list' ? 'catalog-list-view' : ''}`}
+                style={view === 'list' ? { display: 'flex', flexDirection: 'column', gap: '20px', width: '100%' } : {}}
+            >
                 {loading ? (
                     Array.from({ length: 6 }).map((_, index) => <CourseCardSkeleton key={index} />)
                 ) : visibleCourses.length ? (

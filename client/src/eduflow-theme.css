@@ -9946,3 +9946,21 @@ textarea:focus {
   margin-top: 3px !important;
   flex-shrink: 0 !important;
 }
+
+/* ==========================================================================
+   CATALOG LIST VIEW (FULL-WIDTH HORIZONTAL CARDS)
+   ========================================================================== */
+.course-grid.catalog-list-view,
+.catalog-list-view {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  width: 100% !important;
+}
+
+.catalog-list-view .coursera-card-style,
+.catalog-list-view .course-card {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+

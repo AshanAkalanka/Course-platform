@@ -9,6 +9,17 @@ import { WatchLessonSkeleton } from '../components/Skeleton';
 import { useAuth } from '../context/useAuth';
 import LessonQuiz from '../components/quiz/LessonQuiz';
 import LessonQA from '../components/qa/LessonQA';
+import {
+    FiBookOpen,
+    FiFileText,
+    FiEdit3,
+    FiFolder,
+    FiHelpCircle,
+    FiCheckCircle,
+    FiPlayCircle,
+    FiAward,
+    FiList
+} from 'react-icons/fi';
 
 const WatchLesson = () => {
     const { id } = useParams();
@@ -327,57 +338,330 @@ const WatchLesson = () => {
                             </div>
 
                             {/* Lesson Workspace Tabs: Notes & Materials */}
-                            <div style={{ marginTop: '32px', borderTop: '1px solid #e2e8f0', paddingTop: '20px' }}>
-                                <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
+                            <div style={{ marginTop: '32px', borderTop: '1px solid #e2e8f0', paddingTop: '24px' }}>
+                                {/* Segmented Tab Pill Controller */}
+                                <div style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    backgroundColor: '#f1f5f9',
+                                    padding: '6px',
+                                    borderRadius: '14px',
+                                    border: '1px solid #e2e8f0',
+                                    flexWrap: 'wrap',
+                                    marginBottom: '22px'
+                                }}>
                                     <button
                                         type="button"
-                                        className={`btn-ghost ${activeTab === 'overview' ? 'active' : ''}`}
-                                        style={{ fontWeight: activeTab === 'overview' ? 700 : 500, borderBottom: activeTab === 'overview' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            padding: '10px 18px',
+                                            borderRadius: '10px',
+                                            fontSize: '0.88rem',
+                                            fontWeight: activeTab === 'overview' ? 700 : 500,
+                                            color: activeTab === 'overview' ? '#ffffff' : '#475569',
+                                            backgroundColor: activeTab === 'overview' ? '#2563eb' : 'transparent',
+                                            boxShadow: activeTab === 'overview' ? '0 4px 14px rgba(37,99,235,0.28)' : 'none',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s ease'
+                                        }}
                                         onClick={() => setActiveTab('overview')}
                                     >
-                                        <MaterialIcon name="notes" /> Overview & Content
+                                        <FiFileText size={16} />
+                                        <span>Overview & Content</span>
                                     </button>
                                     <button
                                         type="button"
-                                        className={`btn-ghost ${activeTab === 'quiz' ? 'active' : ''}`}
-                                        style={{ fontWeight: activeTab === 'quiz' ? 700 : 500, borderBottom: activeTab === 'quiz' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            padding: '10px 18px',
+                                            borderRadius: '10px',
+                                            fontSize: '0.88rem',
+                                            fontWeight: activeTab === 'quiz' ? 700 : 500,
+                                            color: activeTab === 'quiz' ? '#ffffff' : '#475569',
+                                            backgroundColor: activeTab === 'quiz' ? '#2563eb' : 'transparent',
+                                            boxShadow: activeTab === 'quiz' ? '0 4px 14px rgba(37,99,235,0.28)' : 'none',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s ease'
+                                        }}
                                         onClick={() => setActiveTab('quiz')}
                                     >
-                                        <MaterialIcon name="quiz" /> Assessment & Quiz
+                                        <FiCheckCircle size={16} />
+                                        <span>Assessment & Quiz</span>
                                     </button>
                                     <button
                                         type="button"
-                                        className={`btn-ghost ${activeTab === 'qa' ? 'active' : ''}`}
-                                        style={{ fontWeight: activeTab === 'qa' ? 700 : 500, borderBottom: activeTab === 'qa' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            padding: '10px 18px',
+                                            borderRadius: '10px',
+                                            fontSize: '0.88rem',
+                                            fontWeight: activeTab === 'qa' ? 700 : 500,
+                                            color: activeTab === 'qa' ? '#ffffff' : '#475569',
+                                            backgroundColor: activeTab === 'qa' ? '#2563eb' : 'transparent',
+                                            boxShadow: activeTab === 'qa' ? '0 4px 14px rgba(37,99,235,0.28)' : 'none',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s ease'
+                                        }}
                                         onClick={() => setActiveTab('qa')}
                                     >
-                                        <MaterialIcon name="forum" /> Q&A Discussion
+                                        <FiHelpCircle size={16} />
+                                        <span>Q&A Discussion</span>
                                     </button>
                                     <button
                                         type="button"
-                                        className={`btn-ghost ${activeTab === 'notes' ? 'active' : ''}`}
-                                        style={{ fontWeight: activeTab === 'notes' ? 700 : 500, borderBottom: activeTab === 'notes' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            padding: '10px 18px',
+                                            borderRadius: '10px',
+                                            fontSize: '0.88rem',
+                                            fontWeight: activeTab === 'notes' ? 700 : 500,
+                                            color: activeTab === 'notes' ? '#ffffff' : '#475569',
+                                            backgroundColor: activeTab === 'notes' ? '#2563eb' : 'transparent',
+                                            boxShadow: activeTab === 'notes' ? '0 4px 14px rgba(37,99,235,0.28)' : 'none',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s ease'
+                                        }}
                                         onClick={() => setActiveTab('notes')}
                                     >
-                                        <MaterialIcon name="edit_note" /> My Personal Notes
+                                        <FiEdit3 size={16} />
+                                        <span>My Personal Notes</span>
                                     </button>
                                     <button
                                         type="button"
-                                        className={`btn-ghost ${activeTab === 'materials' ? 'active' : ''}`}
-                                        style={{ fontWeight: activeTab === 'materials' ? 700 : 500, borderBottom: activeTab === 'materials' ? '2px solid #2563eb' : 'none', borderRadius: 0, padding: '8px 16px' }}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            padding: '10px 18px',
+                                            borderRadius: '10px',
+                                            fontSize: '0.88rem',
+                                            fontWeight: activeTab === 'materials' ? 700 : 500,
+                                            color: activeTab === 'materials' ? '#ffffff' : '#475569',
+                                            backgroundColor: activeTab === 'materials' ? '#2563eb' : 'transparent',
+                                            boxShadow: activeTab === 'materials' ? '0 4px 14px rgba(37,99,235,0.28)' : 'none',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s ease'
+                                        }}
                                         onClick={() => setActiveTab('materials')}
                                     >
-                                        <MaterialIcon name="folder_open" /> Resources & Materials ({materials.length})
+                                        <FiFolder size={16} />
+                                        <span>Resources & Materials</span>
+                                        <span style={{
+                                            fontSize: '0.74rem',
+                                            padding: '2px 8px',
+                                            borderRadius: '9999px',
+                                            backgroundColor: activeTab === 'materials' ? 'rgba(255,255,255,0.28)' : '#cbd5e1',
+                                            color: activeTab === 'materials' ? '#ffffff' : '#1e293b',
+                                            fontWeight: 700
+                                        }}>
+                                            {materials.length}
+                                        </span>
                                     </button>
                                 </div>
 
                                 {activeTab === 'overview' && (
-                                    <div className="lesson-overview-tab">
-                                        {selectedLesson.content ? (
-                                            <p style={{ lineHeight: 1.7, color: '#334155', whiteSpace: 'pre-wrap' }}>{selectedLesson.content}</p>
-                                        ) : (
-                                            <p style={{ color: '#94a3b8', fontStyle: 'italic' }}>No additional notes provided for this lesson.</p>
-                                        )}
+                                    <div className="lesson-overview-container fade-up" style={{
+                                        background: '#ffffff',
+                                        border: '1px solid #e2e8f0',
+                                        borderRadius: '16px',
+                                        padding: '26px 30px',
+                                        boxShadow: '0 4px 20px rgba(15, 23, 42, 0.04)'
+                                    }}>
+                                        {/* Lesson Eyebrow Header */}
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                <span style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: '5px',
+                                                    backgroundColor: '#eff6ff',
+                                                    color: '#2563eb',
+                                                    fontSize: '0.78rem',
+                                                    fontWeight: 700,
+                                                    padding: '4px 10px',
+                                                    borderRadius: '6px',
+                                                    border: '1px solid #bfdbfe'
+                                                }}>
+                                                    <FiPlayCircle size={13} />
+                                                    <span>Lesson {selectedLesson.lesson_order || 1}</span>
+                                                </span>
+                                                <span style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: '5px',
+                                                    backgroundColor: selectedLessonCompleted ? '#ecfdf5' : '#f8fafc',
+                                                    color: selectedLessonCompleted ? '#059669' : '#64748b',
+                                                    fontSize: '0.78rem',
+                                                    fontWeight: 600,
+                                                    padding: '4px 10px',
+                                                    borderRadius: '6px',
+                                                    border: `1px solid ${selectedLessonCompleted ? '#a7f3d0' : '#e2e8f0'}`
+                                                }}>
+                                                    <FiCheckCircle size={13} />
+                                                    <span>{selectedLessonCompleted ? 'Completed' : 'In Progress'}</span>
+                                                </span>
+                                            </div>
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#64748b', fontSize: '0.82rem' }}>
+                                                <FiAward size={14} color="#7c3aed" />
+                                                <span>Counts towards Certificate of Completion</span>
+                                            </div>
+                                        </div>
+
+                                        {/* Title */}
+                                        <h2 style={{
+                                            fontSize: '1.4rem',
+                                            fontWeight: 800,
+                                            color: '#0f172a',
+                                            margin: '0 0 16px',
+                                            fontFamily: 'var(--font-heading)',
+                                            lineHeight: 1.3
+                                        }}>
+                                            {selectedLesson.title}
+                                        </h2>
+
+                                        {/* Lesson Notes / Description Body */}
+                                        <div style={{
+                                            background: '#f8fafc',
+                                            border: '1px solid #e2e8f0',
+                                            borderRadius: '12px',
+                                            padding: '20px 24px',
+                                            marginBottom: '22px'
+                                        }}>
+                                            <h4 style={{
+                                                fontSize: '0.86rem',
+                                                fontWeight: 700,
+                                                color: '#334155',
+                                                textTransform: 'uppercase',
+                                                letterSpacing: '0.05em',
+                                                margin: '0 0 10px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px'
+                                            }}>
+                                                <FiBookOpen size={16} color="#2563eb" />
+                                                <span>Lesson Notes & Curriculum Brief</span>
+                                            </h4>
+                                            {selectedLesson.content ? (
+                                                <p style={{
+                                                    lineHeight: 1.75,
+                                                    color: '#334155',
+                                                    fontSize: '0.96rem',
+                                                    whiteSpace: 'pre-wrap',
+                                                    margin: 0
+                                                }}>
+                                                    {selectedLesson.content}
+                                                </p>
+                                            ) : (
+                                                <p style={{ color: '#94a3b8', fontStyle: 'italic', margin: 0 }}>
+                                                    No additional instructor notes published for this session. Please follow along with the video lecture.
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Structured Learning Highlights Box */}
+                                        <div style={{
+                                            border: '1px solid #e2e8f0',
+                                            borderRadius: '12px',
+                                            padding: '20px 24px',
+                                            backgroundColor: '#ffffff'
+                                        }}>
+                                            <h4 style={{
+                                                fontSize: '0.92rem',
+                                                fontWeight: 700,
+                                                color: '#0f172a',
+                                                margin: '0 0 14px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px'
+                                            }}>
+                                                <FiList size={16} color="#2563eb" />
+                                                <span>What you will master in this lesson:</span>
+                                            </h4>
+                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
+                                                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                                                    <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#eff6ff', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800, flexShrink: 0, marginTop: '2px' }}>1</div>
+                                                    <div style={{ fontSize: '0.86rem', color: '#475569', lineHeight: 1.5 }}>
+                                                        <strong style={{ color: '#1e293b' }}>Core Principles & Architecture:</strong> Understand the foundational concepts and mental models taught in this module.
+                                                    </div>
+                                                </div>
+                                                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                                                    <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#eff6ff', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800, flexShrink: 0, marginTop: '2px' }}>2</div>
+                                                    <div style={{ fontSize: '0.86rem', color: '#475569', lineHeight: 1.5 }}>
+                                                        <strong style={{ color: '#1e293b' }}>Hands-on Implementation:</strong> Follow the step-by-step code demonstrations and best practices highlighted in the lecture stream.
+                                                    </div>
+                                                </div>
+                                                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                                                    <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#eff6ff', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800, flexShrink: 0, marginTop: '2px' }}>3</div>
+                                                    <div style={{ fontSize: '0.86rem', color: '#475569', lineHeight: 1.5 }}>
+                                                        <strong style={{ color: '#1e293b' }}>Assessment Validation:</strong> Take the interactive quiz and submit discussion questions to test your real-world proficiency.
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Quick Action Footer */}
+                                            <div style={{
+                                                display: 'flex',
+                                                gap: '12px',
+                                                marginTop: '20px',
+                                                paddingTop: '16px',
+                                                borderTop: '1px solid #f1f5f9',
+                                                flexWrap: 'wrap'
+                                            }}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setActiveTab('quiz')}
+                                                    style={{
+                                                        display: 'inline-flex',
+                                                        alignItems: 'center',
+                                                        gap: '6px',
+                                                        background: '#eff6ff',
+                                                        color: '#2563eb',
+                                                        border: '1px solid #bfdbfe',
+                                                        padding: '8px 16px',
+                                                        borderRadius: '8px',
+                                                        fontSize: '0.84rem',
+                                                        fontWeight: 700,
+                                                        cursor: 'pointer'
+                                                    }}
+                                                >
+                                                    <FiCheckCircle size={14} /> Start Lesson Quiz
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setActiveTab('qa')}
+                                                    style={{
+                                                        display: 'inline-flex',
+                                                        alignItems: 'center',
+                                                        gap: '6px',
+                                                        background: '#f8fafc',
+                                                        color: '#334155',
+                                                        border: '1px solid #e2e8f0',
+                                                        padding: '8px 16px',
+                                                        borderRadius: '8px',
+                                                        fontSize: '0.84rem',
+                                                        fontWeight: 600,
+                                                        cursor: 'pointer'
+                                                    }}
+                                                >
+                                                    <FiHelpCircle size={14} /> Ask a Question in Q&A
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 )}
 
