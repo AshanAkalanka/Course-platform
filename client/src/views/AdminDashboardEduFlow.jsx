@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert';
 import MaterialIcon from '../components/MaterialIcon';
+import { SkeletonBox } from '../components/Skeleton';
 
 const AdminDashboardEduFlow = () => {
     const [stats, setStats] = useState({ totalUsers: 0, totalCourses: 0, totalEnrollments: 0 });
@@ -58,7 +59,7 @@ const AdminDashboardEduFlow = () => {
                 {statItems.map((item) => (
                     <article className="admin-stat-card fade-up" key={item.label}>
                         <span className={`admin-stat-icon ${item.tone}`}><MaterialIcon name={item.icon} /></span>
-                        <div><small>{item.label}</small><strong>{loading ? '—' : item.value}</strong><p>{item.detail}</p></div>
+                        <div><small>{item.label}</small><strong>{loading ? <SkeletonBox width="50px" height="26px" style={{ display: 'inline-block' }} /> : item.value}</strong><p>{item.detail}</p></div>
                     </article>
                 ))}
             </section>

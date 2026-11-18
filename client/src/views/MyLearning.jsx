@@ -6,6 +6,7 @@ import MaterialIcon from '../components/MaterialIcon';
 import { getCourseImage, handleImageError } from '../utils/media';
 import CertificateModal from '../components/CertificateModal';
 import CustomSelect from '../components/CustomSelect';
+import { CourseCardSkeleton } from '../components/Skeleton';
 
 const MyLearning = () => {
     const [courses, setCourses] = useState([]);
@@ -138,7 +139,9 @@ const MyLearning = () => {
             </div>
 
             <div className="course-grid learning-course-grid">
-                {loading ? Array.from({ length: 3 }).map((_, index) => <div key={index} className="loading-card" />) : visibleCourses.length ? visibleCourses.map((course) => {
+                {loading ? (
+                    Array.from({ length: 3 }).map((_, index) => <CourseCardSkeleton key={index} />)
+                ) : visibleCourses.length ? visibleCourses.map((course) => {
                     const imageUrl = getCourseImage(course);
                     const percentage = Number(course.percentage || 0);
                     const progressLabel = percentage >= 100 ? 'Completed' : percentage > 0 ? 'In progress' : 'Not started';

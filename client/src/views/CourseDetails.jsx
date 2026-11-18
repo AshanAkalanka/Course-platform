@@ -7,6 +7,7 @@ import { getCourseImage, handleImageError } from '../utils/media';
 import CourseCurriculum from '../components/course/CourseCurriculum';
 import CourseMaterialsTab from '../components/course/CourseMaterialsTab';
 import CourseReviews from '../components/course/CourseReviews';
+import { CourseDetailsSkeleton } from '../components/Skeleton';
 import {
     FiAward,
     FiStar,
@@ -116,11 +117,7 @@ const CourseDetails = () => {
     };
 
     if (!course && !errorMessage) {
-        return (
-            <div className="page" style={{ padding: '40px 20px', maxWidth: '1200px', margin: '0 auto', fontFamily: 'var(--font-body)' }}>
-                <div className="empty-state">Loading course details...</div>
-            </div>
-        );
+        return <CourseDetailsSkeleton />;
     }
 
     const courseImage = course ? getCourseImage(course) : '';

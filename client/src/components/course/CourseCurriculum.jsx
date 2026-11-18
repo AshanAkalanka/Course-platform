@@ -81,15 +81,18 @@ const CourseCurriculum = ({ lessons = [], expandedModules, toggleModule }) => {
                                 </div>
 
                                 {isOpen && (
-                                    <div style={{
-                                        marginTop: '12px',
-                                        padding: '14px 16px',
-                                        background: '#f8fafc',
-                                        borderRadius: '8px',
-                                        fontSize: '0.88rem',
-                                        color: '#475569',
-                                        lineHeight: 1.6
-                                    }}>
+                                    <div
+                                        className="accordion-smooth-body"
+                                        style={{
+                                            marginTop: '12px',
+                                            padding: '14px 16px',
+                                            background: '#f8fafc',
+                                            borderRadius: '8px',
+                                            fontSize: '0.88rem',
+                                            color: '#475569',
+                                            lineHeight: 1.6
+                                        }}
+                                    >
                                         {lesson.content || 'Structured module covering key concepts, interactive lesson playback, and knowledge checks.'}
                                     </div>
                                 )}

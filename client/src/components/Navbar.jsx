@@ -260,7 +260,7 @@ const Navbar = () => {
 
                                     {/* Notifications Dropdown Flyout */}
                                     {bellOpen && (
-                                        <div className="notif-flyout-menu" style={{
+                                        <div className="notif-flyout-menu fade-up" style={{
                                             position: 'absolute',
                                             top: 'calc(100% + 12px)',
                                             right: 0,

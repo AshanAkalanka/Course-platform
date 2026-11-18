@@ -5,6 +5,7 @@ import Alert from '../components/Alert';
 import CourseCard from '../components/CourseCard';
 import MaterialIcon from '../components/MaterialIcon';
 import CustomSelect from '../components/CustomSelect';
+import { CourseCardSkeleton } from '../components/Skeleton';
 
 const initialFilters = { search: '', category: '', level: '' };
 
@@ -179,7 +180,9 @@ const Courses = () => {
             </div>
 
             <div className={`course-grid catalog-course-results ${view === 'list' ? 'catalog-list-view' : ''}`}>
-                {loading ? Array.from({ length: 3 }).map((_, index) => <div key={index} className="loading-card" />) : visibleCourses.length ? (
+                {loading ? (
+                    Array.from({ length: 6 }).map((_, index) => <CourseCardSkeleton key={index} />)
+                ) : visibleCourses.length ? (
                     visibleCourses.map((course, index) => <CourseCard key={course.id} course={course} index={index} />)
                 ) : (
                     <div className="empty-state catalog-empty-state">

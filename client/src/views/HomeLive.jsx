@@ -6,6 +6,7 @@ import CourseCard from '../components/CourseCard';
 import MaterialIcon from '../components/MaterialIcon';
 import ShowcaseHero from '../components/ShowcaseHero';
 import CalendarWidget from '../components/CalendarWidget';
+import { CourseCardSkeleton } from '../components/Skeleton';
 import { useAuth } from '../context/useAuth';
 import {
     FiArrowRight,
@@ -376,9 +377,13 @@ const HomeLive = () => {
                             </div>
 
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '20px' }}>
-                                {courses.map((course, index) => (
-                                    <CourseCard key={course.id} course={course} index={index} />
-                                ))}
+                                {loading ? (
+                                    Array.from({ length: 4 }).map((_, i) => <CourseCardSkeleton key={i} />)
+                                ) : (
+                                    courses.map((course, index) => (
+                                        <CourseCard key={course.id} course={course} index={index} />
+                                    ))
+                                )}
                             </div>
                         </div>
 

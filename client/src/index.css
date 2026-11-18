@@ -29,6 +29,10 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -1922,31 +1926,46 @@ img {
   font-size: 0.82rem;
 }
 
+/* ==========================================================================
+   BUTTERY SMOOTH ANIMATIONS & MICRO-INTERACTIONS
+   ========================================================================== */
+
+/* Modern hardware-accelerated spring entrance */
 .fade-up {
-  animation: fadeUp 0.65s ease both;
+  will-change: transform, opacity;
+  animation: butterFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.fade-up.delay-1 {
-  animation-delay: 0.08s;
-}
+.fade-up.delay-1 { animation-delay: 0.06s; }
+.fade-up.delay-2 { animation-delay: 0.12s; }
+.fade-up.delay-3 { animation-delay: 0.18s; }
+.fade-up.delay-4 { animation-delay: 0.24s; }
 
-.fade-up.delay-2 {
-  animation-delay: 0.16s;
-}
-
-.fade-up.delay-3 {
-  animation-delay: 0.24s;
-}
-
-@keyframes fadeUp {
-  from {
+@keyframes butterFadeUp {
+  0% {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(16px) scale(0.995);
   }
-
-  to {
+  100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Luxury Skeleton Shimmer */
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+  background-size: 200% 100%;
+  animation: butterShimmer 1.8s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+@keyframes butterShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
   }
 }
 
@@ -1958,6 +1977,81 @@ img {
   to {
     background-position: -200% 0;
   }
+}
+
+/* Card Elevation & Hover Zoom Physics */
+.coursera-card-style {
+  will-change: transform, box-shadow;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease !important;
+}
+
+.coursera-card-style:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.12), 0 8px 16px -4px rgba(15, 23, 42, 0.04);
+  border-color: #cbd5e1 !important;
+}
+
+.coursera-card-style img {
+  will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.coursera-card-style:hover img {
+  transform: scale(1.035);
+}
+
+/* Tactile Button Feedback */
+.btn-primary, .btn-secondary, button.btn-primary, button.btn-secondary {
+  will-change: transform, box-shadow;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, opacity 0.2s ease !important;
+}
+
+.btn-primary:hover, .btn-secondary:hover, button.btn-primary:hover, button.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.3);
+}
+
+.btn-primary:active, .btn-secondary:active, button.btn-primary:active, button.btn-secondary:active {
+  transform: translateY(0) scale(0.975);
+  box-shadow: 0 2px 6px -1px rgba(37, 99, 235, 0.2);
+}
+
+/* Accordion Smooth Slide Down */
+@keyframes accordionSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.accordion-smooth-body {
+  animation: accordionSlideDown 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Admin Dashboard Smooth Transitions */
+.admin-stat-card {
+  will-change: transform, box-shadow;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px -6px rgba(15, 23, 42, 0.08);
+}
+
+.admin-action-card {
+  will-change: transform, box-shadow;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
+}
+
+.admin-action-card:hover {
+  transform: translateY(-3px) translateX(2px);
+  box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.08);
+  border-color: #cbd5e1 !important;
 }
 
 @media (max-width: 1180px) {
@@ -2179,3 +2273,44 @@ img {
     display: flex;
   }
 }
+
+/* ==========================================================================
+   INPUT GLOW & MODAL SPRING PHYSICS
+   ========================================================================== */
+
+input, textarea, select {
+  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+}
+
+.admin-modal-overlay {
+  will-change: opacity;
+  animation: overlayFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.admin-modal-card, .certificate-modal-container {
+  will-change: transform, opacity;
+  animation: modalRiseSpring 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modalRiseSpring {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+

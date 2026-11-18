@@ -5,6 +5,7 @@ import Alert from '../components/Alert';
 import { getVideoSource } from '../utils/video';
 import MaterialIcon from '../components/MaterialIcon';
 import CertificateModal from '../components/CertificateModal';
+import { WatchLessonSkeleton } from '../components/Skeleton';
 
 const WatchLesson = () => {
     const { id } = useParams();
@@ -157,7 +158,7 @@ const WatchLesson = () => {
         }
     };
 
-    if (loading && !course) return <div className="page"><div className="loading-panel"></div></div>;
+    if (loading && !course) return <WatchLessonSkeleton />;
 
     if (notEnrolled) {
         return (

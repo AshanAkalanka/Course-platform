@@ -21,6 +21,7 @@ import About from './views/About';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import Footer from './components/Footer';
+import ScrollToTop from './components/ScrollToTop';
 import VerifyCertificate from './views/VerifyCertificate';
 import { useAuth } from './context/useAuth';
 
@@ -105,6 +106,7 @@ const AppLayout = () => {
 function App() {
     return (
         <BrowserRouter>
+            <ScrollToTop />
             <AppLayout />
         </BrowserRouter>
     );
