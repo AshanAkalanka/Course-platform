@@ -40,10 +40,10 @@ const ShowcaseHero = () => {
         <section
             className="showcase-hero-container"
             style={{
-                backgroundColor: '#0b1329',
-                backgroundImage: `linear-gradient(to right, rgba(11, 19, 41, 0.88) 0%, rgba(11, 19, 41, 0.58) 52%, rgba(11, 19, 41, 0.20) 100%), url(${HERO_DATA.backgroundUrl})`,
+                backgroundImage: `url(${HERO_DATA.backgroundUrl})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat',
                 position: 'relative',
                 width: '100%',
                 overflow: 'hidden',
@@ -53,18 +53,33 @@ const ShowcaseHero = () => {
             }}
         >
             <div className="showcase-hero-inner" style={{ maxWidth: '1280px', width: '100%', margin: '0 auto', padding: '80px 24px 60px' }}>
-                {/* Left Side: Clean text directly on hero without dark box container */}
+                {/* Left Side: Clean text directly on hero without color overlays */}
                 <div className="showcase-hero-content-clean" style={{ maxWidth: '680px' }}>
-                    <div className="showcase-kicker-badge" style={{ borderColor: HERO_DATA.colorTheme }}>
+                    <div className="showcase-kicker-badge" style={{ borderColor: HERO_DATA.colorTheme, background: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(8px)' }}>
                         <span className="kicker-pulse" style={{ background: HERO_DATA.colorTheme }} />
                         <span style={{ letterSpacing: '0.08em', fontWeight: 600 }}>{HERO_DATA.kicker}</span>
                     </div>
 
-                    <h1 className="showcase-title keyframe-slide-in" style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(2.4rem, 4.2vw, 3.8rem)', fontWeight: 800, color: '#ffffff', lineHeight: 1.15, margin: '14px 0 16px' }}>
+                    <h1 className="showcase-title keyframe-slide-in" style={{
+                        fontFamily: 'var(--font-heading)',
+                        fontSize: 'clamp(2.4rem, 4.2vw, 3.8rem)',
+                        fontWeight: 800,
+                        color: '#ffffff',
+                        lineHeight: 1.15,
+                        margin: '14px 0 16px',
+                        textShadow: '0 2px 14px rgba(0, 0, 0, 0.95), 0 4px 32px rgba(0, 0, 0, 0.9)'
+                    }}>
                         {HERO_DATA.title}
                     </h1>
 
-                    <p className="showcase-desc keyframe-slide-in" style={{ fontFamily: 'var(--font-body)', fontSize: 'clamp(1rem, 1.25vw, 1.15rem)', color: '#cbd5e1', lineHeight: 1.6, margin: '0 0 28px' }}>
+                    <p className="showcase-desc keyframe-slide-in" style={{
+                        fontFamily: 'var(--font-body)',
+                        fontSize: 'clamp(1rem, 1.25vw, 1.15rem)',
+                        color: '#f8fafc',
+                        lineHeight: 1.6,
+                        margin: '0 0 28px',
+                        textShadow: '0 2px 10px rgba(0, 0, 0, 0.9)'
+                    }}>
                         {HERO_DATA.description}
                     </p>
 

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom';
 import {
     FiSearch,
     FiGrid,
@@ -15,7 +15,8 @@ import {
     FiSliders,
     FiCheckSquare,
     FiPlus,
-    FiFilter
+    FiFilter,
+    FiLogOut
 } from 'react-icons/fi';
 import { useAuth } from '../context/useAuth';
 
@@ -31,7 +32,13 @@ const navItems = [
 ];
 
 const AdminShell = () => {
-    const { user } = useAuth();
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate('/auth');
+    };
     const [searchTerm, setSearchTerm] = useState('');
     const [adminSearch, setAdminSearch] = useState('');
     const [adminFilter, setAdminFilter] = useState('All');
@@ -168,6 +175,32 @@ const AdminShell = () => {
                             <small>{user?.role || 'admin'}</small>
                         </div>
                     </div>
+
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="vercel-logout-btn"
+                        style={{
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '8px',
+                            padding: '8px 12px',
+                            borderRadius: '8px',
+                            border: '1px solid #fee2e2',
+                            background: '#fef2f2',
+                            color: '#dc2626',
+                            fontSize: '0.84rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            marginTop: '10px',
+                            transition: 'all 0.15s ease'
+                        }}
+                    >
+                        <FiLogOut size={14} />
+                        <span>Log Out</span>
+                    </button>
                 </div>
             </aside>
 
@@ -252,6 +285,29 @@ const AdminShell = () => {
                             <FiPlus size={14} />
                             <span>Create Course</span>
                         </Link>
+
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            title="Log Out of Admin"
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                padding: '7px 14px',
+                                borderRadius: '8px',
+                                border: '1px solid #fee2e2',
+                                background: '#fef2f2',
+                                color: '#dc2626',
+                                fontSize: '0.82rem',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                transition: 'all 0.15s ease'
+                            }}
+                        >
+                            <FiLogOut size={13} />
+                            <span>Log Out</span>
+                        </button>
                     </div>
                 </header>
 
