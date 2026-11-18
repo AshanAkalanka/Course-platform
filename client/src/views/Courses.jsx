@@ -183,7 +183,7 @@ const Courses = () => {
                 {loading ? (
                     Array.from({ length: 6 }).map((_, index) => <CourseCardSkeleton key={index} />)
                 ) : visibleCourses.length ? (
-                    visibleCourses.map((course, index) => <CourseCard key={course.id} course={course} index={index} />)
+                    visibleCourses.map((course, index) => <CourseCard key={course.id} course={course} index={index} view={view} />)
                 ) : (
                     <div className="empty-state catalog-empty-state">
                         <MaterialIcon name="search_off" />
