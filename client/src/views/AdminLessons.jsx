@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import api, { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert';
 import MaterialIcon from '../components/MaterialIcon';
 import AdminPageHeader from '../components/AdminPageHeader';
 import AdminFormModal from '../components/AdminFormModal';
 import CustomSelect from '../components/CustomSelect';
+import { useAuth } from '../context/useAuth';
 
 const initialForm = {
     course_id: '',
@@ -15,6 +16,9 @@ const initialForm = {
 };
 
 const AdminLessons = () => {
+    const { user } = useAuth();
+    const isInstructor = user?.role === 'instructor';
+
     const [courses, setCourses] = useState([]);
     const [selectedCourseId, setSelectedCourseId] = useState('');
     const [lessons, setLessons] = useState([]);
@@ -23,6 +27,19 @@ const AdminLessons = () => {
     const [message, setMessage] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
     const [isLessonModalOpen, setIsLessonModalOpen] = useState(false);
+
+    // Filter courses for instructors
+    const visibleCourses = useMemo(() => {
+        if (!courses) return [];
+        if (isInstructor) {
+            return courses.filter(c =>
+                Number(c.instructor_id) === Number(user?.id) ||
+                Number(c.created_by) === Number(user?.id) ||
+                (c.instructor && user?.name && c.instructor.trim().toLowerCase() === user.name.trim().toLowerCase())
+            );
+        }
+        return courses;
+    }, [courses, isInstructor, user]);
 
     useEffect(() => {
         const loadCourses = async () => {
@@ -132,20 +149,20 @@ const AdminLessons = () => {
         }
     };
 
-    const selectedCourse = courses.find((course) => String(course.id) === String(selectedCourseId));
+    const selectedCourse = visibleCourses.find((course) => String(course.id) === String(selectedCourseId));
 
     return (
         <div className="page admin-workspace-page admin-lessons-page">
             <AdminPageHeader
                 icon="list_alt"
-                eyebrow="Learning content"
-                title="Lesson builder"
-                description="Select a course, arrange its lesson sequence, and keep playback information organized."
+                eyebrow={isInstructor ? "Instructor portal" : "Learning content"}
+                title={isInstructor ? "My Lesson Builder" : "Lesson builder"}
+                description={isInstructor ? "Select your course to add, edit, and organize lessons." : "Select a course, arrange its lesson sequence, and keep playback information organized."}
                 tone="purple"
             />
 
             <div className="admin-page-metrics fade-up" aria-label="Lesson workspace summary">
-                <article><span className="blue"><MaterialIcon name="auto_stories" /></span><div><strong>{courses.length}</strong><small>Available courses</small></div></article>
+                <article><span className="blue"><MaterialIcon name="auto_stories" /></span><div><strong>{visibleCourses.length}</strong><small>{isInstructor ? 'My courses' : 'Available courses'}</small></div></article>
                 <article><span className="purple"><MaterialIcon name="format_list_numbered" /></span><div><strong>{lessons.length}</strong><small>Lessons in view</small></div></article>
                 <article className="admin-metric-wide"><span className="green"><MaterialIcon name="check_circle" /></span><div><strong>{selectedCourse?.title || 'None selected'}</strong><small>Current course</small></div></article>
             </div>
@@ -154,13 +171,13 @@ const AdminLessons = () => {
             <Alert type="error" message={errorMessage} />
 
             <div className="admin-form admin-course-picker fade-up" style={{ overflow: 'visible', zIndex: 100 }}>
-                <div className="admin-form-heading"><span><MaterialIcon name="school" /></span><div><h3>Select course</h3><p>Choose which course lesson plan you want to manage.</p></div></div>
+                <div className="admin-form-heading"><span><MaterialIcon name="school" /></span><div><h3>Select course</h3><p>{isInstructor ? "Choose one of your assigned courses to manage lessons." : "Choose which course lesson plan you want to manage."}</p></div></div>
                 <div style={{ maxWidth: '420px', width: '100%' }}>
                     <CustomSelect
                         value={selectedCourseId}
                         onChange={(e) => handleCourseChange(e)}
                         placeholder="Choose a course"
-                        options={[{ value: '', label: 'Choose a course' }, ...courses.map((c) => ({ value: c.id, label: c.title }))]}
+                        options={[{ value: '', label: 'Choose a course' }, ...visibleCourses.map((c) => ({ value: c.id, label: c.title }))]}
                     />
                 </div>
             </div>

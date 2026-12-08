@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import api, { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert';
 import MaterialIcon from '../components/MaterialIcon';
@@ -136,12 +137,15 @@ const AdminUsers = () => {
     const instructorCount = users.filter((user) => user.role === 'instructor').length;
     const studentCount = users.filter((user) => user.role === 'student').length;
 
+    const { adminSearch } = useOutletContext() || {};
+
     const filteredUsers = users.filter((user) => {
         const matchesRole = roleFilter === 'all' || user.role === roleFilter;
-        const matchesSearch = !searchQuery.trim() ||
-            user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (user.headline && user.headline.toLowerCase().includes(searchQuery.toLowerCase()));
+        const q = (adminSearch || searchQuery || '').trim().toLowerCase();
+        const matchesSearch = !q ||
+            user.name.toLowerCase().includes(q) ||
+            user.email.toLowerCase().includes(q) ||
+            (user.headline && user.headline.toLowerCase().includes(q));
         return matchesRole && matchesSearch;
     });
 

@@ -29,7 +29,7 @@ const VerifyCertificate = () => {
     }, [id]);
 
     return (
-        <main className="page verify-page" style={{ maxWidth: '800px', margin: '40px auto', padding: '0 20px' }}>
+        <main className="page verify-page" style={{ maxWidth: '800px', margin: '115px auto 40px auto', padding: '0 20px' }}>
             <div className="fade-up" style={{ textAlign: 'center', marginBottom: '32px' }}>
                 <Link to="/" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
                     <img src="/eduflow-favicon.png" alt="EduFlow" style={{ width: '36px', height: '36px' }} />

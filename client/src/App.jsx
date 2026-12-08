@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './views/HomeLive';
@@ -15,6 +16,11 @@ import AdminMessages from './views/AdminMessages';
 import AdminEnrollments from './views/AdminEnrollments';
 import AdminCourseMaterials from './views/AdminCourseMaterials';
 import AdminNotifications from './views/AdminNotifications';
+import AdminUniversityModules from './views/AdminUniversityModules';
+import UniversityModules from './views/UniversityModules';
+import Messages from './views/Messages';
+import AiTutor from './views/AiTutor';
+import FloatingAiWidget from './components/FloatingAiWidget';
 import AdminLayout from './components/AdminShell';
 import Contact from './views/Contact';
 import About from './views/About';
@@ -23,6 +29,8 @@ import AdminRoute from './components/AdminRoute';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import VerifyCertificate from './views/VerifyCertificate';
+import ErrorBoundary from './components/ErrorBoundary';
+import { ToastProvider } from './context/ToastContext';
 import { useAuth } from './context/useAuth';
 
 const HomeRedirect = () => {
@@ -40,16 +48,30 @@ const AppLayout = () => {
     // Show footer only on the homepage as requested
     const showFooter = location.pathname === '/';
 
+    const isDark = location.pathname === '/messages' || location.pathname === '/ai-tutor';
+
+    useEffect(() => {
+        if (isDark) {
+            document.body.style.backgroundColor = '#000000';
+            document.documentElement.style.backgroundColor = '#000000';
+        } else {
+            document.body.style.backgroundColor = '#ffffff';
+            document.documentElement.style.backgroundColor = '#ffffff';
+        }
+    }, [isDark]);
+
     return (
-        <div className="app-shell">
+        <div className="app-shell" style={{ backgroundColor: isDark ? '#000000' : '#ffffff', minHeight: '100vh' }}>
             {!shouldHideNavbar && <Navbar />}
-            <Routes>
-                <Route path="/" element={<HomeRedirect />} />
+            <main key={location.pathname} className="page-transition-wrapper" style={{ minHeight: '100%' }}>
+                <Routes location={location}>
+                    <Route path="/" element={<HomeRedirect />} />
                 <Route path="/courses" element={<Courses />} />
                 <Route path="/courses/:id" element={<CourseDetails />} />
                 <Route path="/verify/:id" element={<VerifyCertificate />} />
+                <Route path="/ai-tutor" element={<AiTutor />} />
                 <Route path="/contact" element={<Contact />} />
-                <Route path="/about" element={<Navigate to="/#about" replace />} />
+                <Route path="/about" element={<About />} />
                 <Route path="/login" element={<Auth />} />
                 <Route path="/register" element={<Auth />} />
 
@@ -61,6 +83,16 @@ const AppLayout = () => {
                         </ProtectedRoute>
                     }
                 />
+
+                <Route
+                    path="/university-modules"
+                    element={
+                        <ProtectedRoute>
+                            <UniversityModules />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route path="/university" element={<Navigate to="/university-modules" replace />} />
 
                 <Route
                     path="/watch/:id"
@@ -81,6 +113,15 @@ const AppLayout = () => {
                 />
 
                 <Route
+                    path="/messages"
+                    element={
+                        <ProtectedRoute>
+                            <Messages />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
                     path="/admin"
                     element={
                         <AdminRoute>
@@ -96,8 +137,11 @@ const AppLayout = () => {
                     <Route path="enrollments" element={<AdminEnrollments />} />
                     <Route path="materials" element={<AdminCourseMaterials />} />
                     <Route path="notifications" element={<AdminNotifications />} />
+                    <Route path="university" element={<AdminUniversityModules />} />
                 </Route>
             </Routes>
+            </main>
+            <FloatingAiWidget />
             {showFooter && <Footer />}
         </div>
     );
@@ -107,7 +151,11 @@ function App() {
     return (
         <BrowserRouter>
             <ScrollToTop />
-            <AppLayout />
+            <ErrorBoundary>
+                <ToastProvider>
+                    <AppLayout />
+                </ToastProvider>
+            </ErrorBoundary>
         </BrowserRouter>
     );
 }

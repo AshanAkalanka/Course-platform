@@ -1,4 +1,5 @@
 const express = require('express');
+const http = require('http');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const helmet = require('helmet');
@@ -23,6 +24,10 @@ const noteRoutes = require('./routes/noteRoutes');
 const quizRoutes = require('./routes/quizRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const qaRoutes = require('./routes/qaRoutes');
+const universityRoutes = require('./routes/universityRoutes');
+const messageRoutes = require('./routes/messageRoutes');
+const aiChatRoutes = require('./routes/aiChatRoutes');
+const { initSocket } = require('./socket');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -84,14 +89,20 @@ app.use('/api/notes', noteRoutes);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/qa', qaRoutes);
+app.use('/api/university', universityRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/ai-chat', aiChatRoutes);
 
 app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
 
+const httpServer = http.createServer(app);
+initSocket(httpServer, allowedOrigins);
+
 // Initialize Database on startup
 initDb().finally(() => {
-    app.listen(PORT, () => {
+    httpServer.listen(PORT, () => {
         console.log(`Server running on port ${PORT}`);
     });
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiBookOpen, FiAward, FiStar, FiArrowRight } from 'react-icons/fi';
-import { getCourseImage, handleImageError } from '../utils/media';
+import { getCourseImage, handleImageError, getAssetUrl } from '../utils/media';
 
 const CourseCard = ({ course, index = 0, view = 'grid' }) => {
     const isList = view === 'list';
@@ -108,22 +108,35 @@ const CourseCard = ({ course, index = 0, view = 'grid' }) => {
                         {/* Instructor & Level Meta */}
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#64748b' }}>
-                                <span
-                                    style={{
-                                        width: '22px',
-                                        height: '22px',
-                                        borderRadius: '5px',
-                                        backgroundColor: '#2563eb',
-                                        color: '#ffffff',
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        fontSize: '0.7rem',
-                                        fontWeight: 700
-                                    }}
-                                >
-                                    {instructorName.charAt(0)}
-                                </span>
+                                {course.instructor_profile_image ? (
+                                    <img
+                                        src={getAssetUrl(course.instructor_profile_image)}
+                                        alt={instructorName}
+                                        style={{
+                                            width: '22px',
+                                            height: '22px',
+                                            borderRadius: '50%',
+                                            objectFit: 'cover'
+                                        }}
+                                    />
+                                ) : (
+                                    <span
+                                        style={{
+                                            width: '22px',
+                                            height: '22px',
+                                            borderRadius: '50%',
+                                            backgroundColor: '#2563eb',
+                                            color: '#ffffff',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            fontSize: '0.7rem',
+                                            fontWeight: 700
+                                        }}
+                                    >
+                                        {instructorName.charAt(0)}
+                                    </span>
+                                )}
                                 <span style={{ fontWeight: 600, color: '#334155' }}>{instructorName}</span>
                             </div>
 

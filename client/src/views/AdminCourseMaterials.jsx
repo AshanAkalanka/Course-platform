@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import api, { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert';
 import MaterialIcon from '../components/MaterialIcon';
 import AdminPageHeader from '../components/AdminPageHeader';
 import AdminFormModal from '../components/AdminFormModal';
 import CustomSelect from '../components/CustomSelect';
+import { useAuth } from '../context/useAuth';
 
 const TYPE_ICONS = { pdf: 'picture_as_pdf', video: 'movie', image: 'image', notice: 'campaign', message: 'mail' };
 const FILE_TYPES = ['pdf', 'video', 'image'];
@@ -13,6 +14,9 @@ const TEXT_TYPES = ['notice', 'message'];
 const initialForm = { type: 'pdf', title: '', content: '' };
 
 const AdminCourseMaterials = () => {
+    const { user } = useAuth();
+    const isInstructor = user?.role === 'instructor';
+
     const [courses, setCourses] = useState([]);
     const [selectedCourseId, setSelectedCourseId] = useState('');
     const [materials, setMaterials] = useState([]);
@@ -22,6 +26,19 @@ const AdminCourseMaterials = () => {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [isMaterialModalOpen, setIsMaterialModalOpen] = useState(false);
+
+    // Scope courses for instructors
+    const visibleCourses = useMemo(() => {
+        if (!courses) return [];
+        if (isInstructor) {
+            return courses.filter(c =>
+                Number(c.instructor_id) === Number(user?.id) ||
+                Number(c.created_by) === Number(user?.id) ||
+                (c.instructor && user?.name && c.instructor.trim().toLowerCase() === user.name.trim().toLowerCase())
+            );
+        }
+        return courses;
+    }, [courses, isInstructor, user]);
 
     useEffect(() => {
         api.get('/courses').then(res => setCourses(res.data)).catch(() => {});

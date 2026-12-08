@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import api, { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert';
 import MaterialIcon from '../components/MaterialIcon';
@@ -52,7 +53,18 @@ const AdminEnrollments = () => {
         }
     };
 
-    const filtered = filter === 'all' ? enrollments : enrollments.filter(e => e.status === filter);
+    const { adminSearch, adminFilter } = useOutletContext() || {};
+
+    const activeStatusFilter = adminFilter && adminFilter !== 'All' ? adminFilter.toLowerCase() : filter;
+    const filtered = enrollments.filter((e) => {
+        const matchesStatus = activeStatusFilter === 'all' || e.status === activeStatusFilter;
+        const q = (adminSearch || '').trim().toLowerCase();
+        const matchesSearch = !q ||
+            e.user_name?.toLowerCase().includes(q) ||
+            e.user_email?.toLowerCase().includes(q) ||
+            e.course_title?.toLowerCase().includes(q);
+        return matchesStatus && matchesSearch;
+    });
     const pendingCount = enrollments.filter(e => e.status === 'pending').length;
     const statusCount = (status) => enrollments.filter((enrollment) => enrollment.status === status).length;
 

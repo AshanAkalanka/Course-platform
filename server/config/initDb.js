@@ -1,4 +1,7 @@
 const pool = require('./db');
+const initUniversityDb = require('./initUniversityDb');
+const initMessagingDb = require('./initMessagingDb');
+const initAiChatDb = require('./initAiChatDb');
 
 const initDb = async () => {
     try {
@@ -401,6 +404,15 @@ const initDb = async () => {
         await pool.execute(
             "UPDATE lessons SET video_url = 'https://youtu.be/s7Au9RgbeS8?si=xLWUflFo5iNbAY3N' WHERE video_url LIKE '%BigBuckBunny%' OR video_url IS NULL OR video_url = ''"
         );
+
+        // Initialize University Modules & Degrees Database
+        await initUniversityDb();
+
+        // Initialize Real-Time Messaging & Group Discussions Database
+        await initMessagingDb();
+
+        // Initialize AI Chat Sessions Database
+        await initAiChatDb();
 
         console.log('✓ Database schema verified with Quizzes, Monetization & Community Q&A');
     } catch (error) {

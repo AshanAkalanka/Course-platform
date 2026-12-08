@@ -26,7 +26,8 @@ const register = async (req, res) => {
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const assignedRole = req.body.role === 'instructor' ? 'instructor' : 'student';
+        const rawRole = (req.body.role || '').toString().trim().toLowerCase();
+        const assignedRole = rawRole === 'instructor' ? 'instructor' : 'student';
         const headline = req.body.headline ? req.body.headline.trim() : null;
         const bio = req.body.bio ? req.body.bio.trim() : null;
 

@@ -20,7 +20,13 @@ import {
     FiMonitor,
     FiCompass,
     FiGlobe,
-    FiBookOpen
+    FiBookOpen,
+    FiMessageSquare,
+    FiZap,
+    FiClock,
+    FiUsers,
+    FiImage,
+    FiCheckCircle
 } from 'react-icons/fi';
 
 const CATEGORY_ICONS = {
@@ -103,66 +109,161 @@ const HomeLive = () => {
     }, [categories]);
 
     return (
-        <div className="home-page-wrapper" style={{ position: 'relative', width: '100%', overflowX: 'hidden', fontFamily: 'var(--font-body)' }}>
+        <div className="home-page-wrapper" style={{ position: 'relative', width: '100%', overflowX: 'hidden', fontFamily: 'var(--font-body)', background: '#ffffff' }}>
             <ShowcaseHero />
 
-            <main style={{ position: 'relative', marginTop: '36px' }}>
+            {/* 1. Explore Categories Pills (Seamless white background with generous spacing from hero separator line) */}
+            {categories.length > 0 && (
+                <section style={{ background: '#ffffff', width: '100%', padding: '48px 0 36px' }}>
+                    <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '0 20px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                            <h2 style={{ fontSize: '1.25rem', fontWeight: 600, color: '#0f172a', margin: 0, fontFamily: 'var(--font-heading)', letterSpacing: '-0.02em' }}>
+                                Explore Categories
+                            </h2>
+                            <Link to="/courses" style={{ color: '#0066ff', fontSize: '0.84rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                View all <FiArrowRight size={13} />
+                            </Link>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                            {categories.map((cat) => {
+                                const IconComponent = CATEGORY_ICONS[cat] || FiBookOpen;
+                                return (
+                                    <Link
+                                        key={cat}
+                                        to="/courses"
+                                        state={{ category: cat }}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            padding: '8px 18px',
+                                            borderRadius: '9999px',
+                                            background: '#ffffff',
+                                            border: '1px solid #cbd5e1',
+                                            color: '#334155',
+                                            fontSize: '0.84rem',
+                                            fontWeight: 600,
+                                            textDecoration: 'none',
+                                            transition: 'all 0.15s ease'
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            e.currentTarget.style.borderColor = '#0066ff';
+                                            e.currentTarget.style.color = '#0066ff';
+                                            e.currentTarget.style.background = '#eff6ff';
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            e.currentTarget.style.borderColor = '#cbd5e1';
+                                            e.currentTarget.style.color = '#334155';
+                                            e.currentTarget.style.background = '#ffffff';
+                                        }}
+                                    >
+                                        <IconComponent size={14} />
+                                        <span>{cat}</span>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+
+                        {/* Interactive Feature Details Description (Matching Website Theme) */}
+                        <div
+                            style={{
+                                marginTop: '22px',
+                                padding: '18px 22px',
+                                background: '#f8fafc',
+                                borderRadius: '16px',
+                                border: '1px solid #e2e8f0',
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                                gap: '20px',
+                                alignItems: 'center'
+                            }}
+                        >
+                            {/* AI Chat Detail */}
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                                <div
+                                    style={{
+                                        width: '36px',
+                                        height: '36px',
+                                        borderRadius: '50%',
+                                        backgroundColor: '#eff6ff',
+                                        color: '#0066ff',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        flexShrink: 0,
+                                        marginTop: '2px'
+                                    }}
+                                >
+                                    <FiZap size={16} />
+                                </div>
+                                <div style={{ fontSize: '0.88rem', color: '#475569', lineHeight: 1.55 }}>
+                                    <span style={{ fontWeight: 700, color: '#0f172a' }}>24/7 AI Learning Mentor: </span>
+                                    <span>Ask course concepts anytime, debug programming code with live syntax formatting, and review degree syllabi with auto-saved chat history. </span>
+                                    <Link
+                                        to="/ai-tutor"
+                                        style={{
+                                            color: '#0066ff',
+                                            fontWeight: 600,
+                                            textDecoration: 'none',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '3px',
+                                            whiteSpace: 'nowrap'
+                                        }}
+                                    >
+                                        <span>Chat with AI</span>
+                                        <FiArrowRight size={12} />
+                                    </Link>
+                                </div>
+                            </div>
+
+                            {/* Real-Time Messaging Detail */}
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                                <div
+                                    style={{
+                                        width: '36px',
+                                        height: '36px',
+                                        borderRadius: '50%',
+                                        backgroundColor: '#eff6ff',
+                                        color: '#0066ff',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        flexShrink: 0,
+                                        marginTop: '2px'
+                                    }}
+                                >
+                                    <FiMessageSquare size={16} />
+                                </div>
+                                <div style={{ fontSize: '0.88rem', color: '#475569', lineHeight: 1.55 }}>
+                                    <span style={{ fontWeight: 700, color: '#0f172a' }}>Real-Time Campus Lounge: </span>
+                                    <span>Connect directly with instructors, create student study circles, and collaborate with whiteboard photo sharing via live Socket.IO messaging. </span>
+                                    <Link
+                                        to="/messages"
+                                        style={{
+                                            color: '#0066ff',
+                                            fontWeight: 600,
+                                            textDecoration: 'none',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '3px',
+                                            whiteSpace: 'nowrap'
+                                        }}
+                                    >
+                                        <span>Open Messages</span>
+                                        <FiArrowRight size={12} />
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            <main style={{ position: 'relative' }}>
                 <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '0 20px' }}>
                     <Alert type="error" message={errorMessage} />
-
-                    {/* 1. Explore Categories Pills (Based on REAL Categories in Database) */}
-                    {categories.length > 0 && (
-                        <section style={{ marginBottom: '40px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                                <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f172a', margin: 0, fontFamily: 'var(--font-heading)' }}>
-                                    Explore Categories
-                                </h2>
-                                <Link to="/courses" style={{ color: '#2563eb', fontSize: '0.84rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                    View all <FiArrowRight size={13} />
-                                </Link>
-                            </div>
-
-                            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-                                {categories.map((cat) => {
-                                    const IconComponent = CATEGORY_ICONS[cat] || FiBookOpen;
-                                    return (
-                                        <Link
-                                            key={cat}
-                                            to="/courses"
-                                            state={{ category: cat }}
-                                            style={{
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                gap: '8px',
-                                                padding: '8px 18px',
-                                                borderRadius: '9999px',
-                                                background: '#ffffff',
-                                                border: '1px solid #cbd5e1',
-                                                color: '#334155',
-                                                fontSize: '0.84rem',
-                                                fontWeight: 600,
-                                                textDecoration: 'none',
-                                                transition: 'all 0.15s ease'
-                                            }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.borderColor = '#2563eb';
-                                                e.currentTarget.style.color = '#2563eb';
-                                                e.currentTarget.style.background = '#eff6ff';
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.borderColor = '#cbd5e1';
-                                                e.currentTarget.style.color = '#334155';
-                                                e.currentTarget.style.background = '#ffffff';
-                                            }}
-                                        >
-                                            <IconComponent size={14} />
-                                            <span>{cat}</span>
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </section>
-                    )}
                 </div>
 
                 {/* 2. FULL-WIDTH LIGHT BLUE BANNER (Per User Request & Screenshot) */}
@@ -180,7 +281,8 @@ const HomeLive = () => {
                     marginBottom: '52px'
                 }}>
                     <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '0 20px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px', marginBottom: '28px' }}>
+                        {/* Header Row: Title/Subtitle on Left, Explore programs button on Right */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px', marginBottom: '22px' }}>
                             <div>
                                 <h2 style={{
                                     fontFamily: 'var(--font-heading)',
@@ -191,53 +293,57 @@ const HomeLive = () => {
                                 }}>
                                     Get job-ready for an in-demand career
                                 </h2>
-                                <p style={{ margin: '0 0 16px', fontSize: '0.92rem', color: '#475569' }}>
+                                <p style={{ margin: 0, fontSize: '0.92rem', color: '#475569' }}>
                                     No prior experience needed to get started with verified certificates.
                                 </p>
-                                <Link
-                                    to="/courses"
-                                    style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        background: '#2563eb',
-                                        color: '#ffffff',
-                                        fontWeight: 700,
-                                        fontSize: '0.86rem',
-                                        padding: '9px 20px',
-                                        borderRadius: '9999px',
-                                        textDecoration: 'none',
-                                        boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)'
-                                    }}
-                                >
-                                    <span>Explore programs</span>
-                                    <FiArrowRight size={14} />
-                                </Link>
                             </div>
 
-                            {/* Banner Filter Tabs */}
-                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                                {bannerTabs.map((tab) => (
-                                    <button
-                                        key={tab}
-                                        type="button"
-                                        onClick={() => setActiveBannerTab(tab)}
-                                        style={{
-                                            border: '1px solid #cbd5e1',
-                                            padding: '7px 16px',
-                                            borderRadius: '9999px',
-                                            fontSize: '0.82rem',
-                                            fontWeight: 700,
-                                            cursor: 'pointer',
-                                            background: activeBannerTab === tab ? '#0f172a' : '#ffffff',
-                                            color: activeBannerTab === tab ? '#ffffff' : '#334155',
-                                            transition: 'all 0.15s ease'
-                                        }}
-                                    >
-                                        {tab}
-                                    </button>
-                                ))}
-                            </div>
+                            {/* Explore programs Button (Aligned to Top Right) */}
+                            <Link
+                                to="/courses"
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    background: '#2563eb',
+                                    color: '#ffffff',
+                                    fontWeight: 700,
+                                    fontSize: '0.86rem',
+                                    padding: '10px 22px',
+                                    borderRadius: '9999px',
+                                    textDecoration: 'none',
+                                    boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)',
+                                    flexShrink: 0,
+                                    transition: 'all 0.15s ease'
+                                }}
+                            >
+                                <span>Explore programs</span>
+                                <FiArrowRight size={14} />
+                            </Link>
+                        </div>
+
+                        {/* Banner Filter Tabs Row */}
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '28px' }}>
+                            {bannerTabs.map((tab) => (
+                                <button
+                                    key={tab}
+                                    type="button"
+                                    onClick={() => setActiveBannerTab(tab)}
+                                    style={{
+                                        border: '1px solid #cbd5e1',
+                                        padding: '7px 18px',
+                                        borderRadius: '9999px',
+                                        fontSize: '0.82rem',
+                                        fontWeight: 700,
+                                        cursor: 'pointer',
+                                        background: activeBannerTab === tab ? '#0f172a' : '#ffffff',
+                                        color: activeBannerTab === tab ? '#ffffff' : '#334155',
+                                        transition: 'all 0.15s ease'
+                                    }}
+                                >
+                                    {tab}
+                                </button>
+                            ))}
                         </div>
 
                         {/* Banner Courses Grid (Shows REAL courses from DB) */}
@@ -360,7 +466,7 @@ const HomeLive = () => {
                     </section>
 
                     {/* 4. Dashboard Grid: Latest Courses + Right-Side Corner Academic Calendar */}
-                    <section style={{
+                    <section className="home-courses-dashboard-layout" style={{
                         display: 'grid',
                         gridTemplateColumns: 'minmax(0, 1fr) 340px',
                         gap: '32px',

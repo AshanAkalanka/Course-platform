@@ -7,8 +7,11 @@ import { FiEye, FiEyeOff, FiLogIn, FiUserPlus } from 'react-icons/fi';
 
 const Auth = () => {
     const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const requestedRole = searchParams.get('role') === 'instructor' ? 'instructor' : 'student';
+
     const [isLogin, setIsLogin] = useState(location.pathname === '/login');
-    const [form, setForm] = useState({ name: '', email: '', password: '', role: 'student' });
+    const [form, setForm] = useState({ name: '', email: '', password: '', role: requestedRole });
     const [errorMessage, setErrorMessage] = useState('');
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -17,11 +20,14 @@ const Auth = () => {
 
     useEffect(() => {
         setIsLogin(location.pathname === '/login');
-    }, [location.pathname]);
+        if (location.pathname === '/register' && searchParams.get('role') === 'instructor') {
+            setForm(prev => ({ ...prev, role: 'instructor' }));
+        }
+    }, [location.pathname, location.search]);
 
     const toggleMode = () => {
         setErrorMessage('');
-        setForm({ name: '', email: '', password: '', role: 'student' });
+        setForm({ name: '', email: '', password: '', role: isLogin ? requestedRole : 'student' });
         if (isLogin) {
             navigate('/register');
         } else {
@@ -39,7 +45,14 @@ const Auth = () => {
             const payload = isLogin ? { email: form.email, password: form.password } : form;
             const res = await api.post(endpoint, payload);
             login(res.data);
-            navigate('/');
+            
+            // Redirect instructors and admins straight to their workspace portal
+            const userRole = res.data?.user?.role;
+            if (userRole === 'instructor' || userRole === 'admin') {
+                navigate('/admin');
+            } else {
+                navigate('/');
+            }
         } catch (error) {
             setErrorMessage(getErrorMessage(error));
         } finally {

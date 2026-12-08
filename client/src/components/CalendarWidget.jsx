@@ -261,11 +261,11 @@ const CalendarWidget = () => {
                                         } else {
                                             setSelectedDayEvents({ dateString: cell.dateString, events: dayEvents });
                                         }
-                                    } else {
+                                    } else if (isAdmin) {
                                         setSelectedDayEvents({ dateString: cell.dateString, events: [] });
                                     }
                                 }}
-                                title={hasEvent ? dayEvents.map(e => e.title).join(', ') : `Click to view ${cell.dateString}`}
+                                title={hasEvent ? dayEvents.map(e => e.title).join(', ') : `Date: ${cell.dateString}`}
                             >
                                 <span className="corner-day-num">{cell.day}</span>
                                 {hasEvent && (
@@ -285,7 +285,14 @@ const CalendarWidget = () => {
                 <div
                     className="admin-modal-overlay"
                     onClick={() => setSelectedDayEvents(null)}
-                    style={{ position: 'fixed', inset: 0, zIndex: 99999 }}
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        zIndex: 99999,
+                        backdropFilter: 'none',
+                        WebkitBackdropFilter: 'none',
+                        background: 'rgba(15, 23, 42, 0.45)'
+                    }}
                 >
                     <div
                         className="event-detail-popup"
@@ -408,7 +415,14 @@ const CalendarWidget = () => {
                 <div
                     className="admin-modal-overlay"
                     onClick={() => setSelectedEvent(null)}
-                    style={{ position: 'fixed', inset: 0, zIndex: 99999 }}
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        zIndex: 99999,
+                        backdropFilter: 'none',
+                        WebkitBackdropFilter: 'none',
+                        background: 'rgba(15, 23, 42, 0.45)'
+                    }}
                 >
                     <div
                         className="event-detail-popup"
@@ -498,7 +512,14 @@ const CalendarWidget = () => {
                 <div
                     className="admin-modal-overlay"
                     onClick={() => setModalOpen(false)}
-                    style={{ position: 'fixed', inset: 0, zIndex: 99999 }}
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        zIndex: 99999,
+                        backdropFilter: 'none',
+                        WebkitBackdropFilter: 'none',
+                        background: 'rgba(15, 23, 42, 0.45)'
+                    }}
                 >
                     <div
                         className="admin-event-modal"

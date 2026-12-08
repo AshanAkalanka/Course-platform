@@ -1,102 +1,305 @@
 import { Link } from 'react-router-dom';
-import MaterialIcon from '../components/MaterialIcon';
+import {
+    FiAward,
+    FiUsers,
+    FiGlobe,
+    FiCheckCircle,
+    FiArrowRight,
+    FiBookOpen,
+    FiLayers,
+    FiShield
+} from 'react-icons/fi';
 
-const capabilities = [
-    { icon: 'search', title: 'Course discovery', text: 'Learners can search the live catalog and filter courses by category and level.' },
-    { icon: 'school', title: 'Enrollment workflow', text: 'Students can request enrollment while administrators review and manage each request.' },
-    { icon: 'play_circle', title: 'Structured lessons', text: 'Approved learners can open course lessons, watch supported video content, and move through each lesson in order.' },
-    { icon: 'monitoring', title: 'Progress tracking', text: 'Completed lessons and course percentages are recorded so learners can continue from where they stopped.' },
-    { icon: 'folder_open', title: 'Course materials', text: 'Administrators can organize supporting PDFs, videos, images, notices, and other course resources.' },
-    { icon: 'notifications', title: 'Communication', text: 'Notifications and contact messages give administrators a direct way to keep learners informed and respond to questions.' }
-];
+const About = () => {
+    return (
+        <main className="about-editorial-page" style={{ backgroundColor: '#ffffff', minHeight: '100vh', paddingBottom: '90px' }}>
+            {/* Top Luxury Architectural Banner matching Image 3 */}
+            <div
+                style={{
+                    position: 'relative',
+                    width: '100%',
+                    height: '380px',
+                    backgroundImage: 'url("https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center 40%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    overflow: 'hidden'
+                }}
+            >
+                {/* Luxury Dark Film Overlay */}
+                <div
+                    style={{
+                        position: 'absolute',
+                        inset: 0,
+                        backgroundColor: 'rgba(15, 23, 42, 0.62)',
+                        backdropFilter: 'blur(1px)'
+                    }}
+                />
 
-const About = () => (
-    <main className="page about-page">
-        <header className="page-header fade-up">
-            <p className="eyebrow">About the project</p>
-            <h1>One connected space for courses, lessons, and progress.</h1>
-            <p className="page-subtitle">EduFlow is a full-stack online course management and learning project built for both students and administrators.</p>
-        </header>
-
-        <section className="about-intro-grid fade-up">
-            <article className="about-project-story">
-                <p className="eyebrow">What is EduFlow?</p>
-                <h2>A practical learning platform with a complete course workflow.</h2>
-                <p>
-                    EduFlow brings the main parts of online learning into one responsive website. Students can create an account, explore available courses, request enrollment, follow lessons, and track their real completion progress.
-                </p>
-                <p>
-                    The same project includes an administration workspace for managing courses, categories, lessons, materials, users, enrollment requests, messages, and platform notifications. The interface is designed to keep these tasks clear without separating learning and management into disconnected systems.
-                </p>
-                <div className="about-actions">
-                    <Link to="/courses" className="btn-primary">Explore courses <MaterialIcon name="arrow_forward" /></Link>
-                    <Link to="/contact" className="btn-ghost">Contact the team</Link>
+                {/* Centered Majestically Spaced Title: ABOUT (Image 3) */}
+                <div style={{ position: 'relative', zIndex: 2, textAlign: 'center' }}>
+                    <h1
+                        style={{
+                            fontFamily: 'var(--font-heading)',
+                            fontSize: 'clamp(2.4rem, 4.5vw, 3.4rem)',
+                            fontWeight: 600,
+                            letterSpacing: '0.24em',
+                            color: '#ffffff',
+                            margin: 0,
+                            textTransform: 'uppercase',
+                            textShadow: '0 4px 18px rgba(0,0,0,0.4)'
+                        }}
+                    >
+                        ABOUT
+                    </h1>
                 </div>
-            </article>
+            </div>
 
-            <aside className="about-project-card">
-                <div className="about-project-brand">
-                    <img src="/logo.png" alt="EduFlow logo" />
-                    <div><strong>EduFlow</strong><span>Online course platform</span></div>
+            {/* Breadcrumb: HOME • ABOUT (Image 3) */}
+            <div style={{ textAlign: 'center', padding: '28px 0 36px 0' }}>
+                <span
+                    style={{
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        letterSpacing: '0.18em',
+                        color: '#64748b',
+                        textTransform: 'uppercase'
+                    }}
+                >
+                    <Link to="/" style={{ color: '#64748b', textDecoration: 'none' }}>HOME</Link>
+                    {' • '}
+                    <span style={{ color: '#0f172a' }}>ABOUT</span>
+                </span>
+            </div>
+
+            {/* Main Editorial Narrative Container (Image 3) */}
+            <div className="container" style={{ maxWidth: '860px', margin: '0 auto', padding: '0 24px', textAlign: 'center' }}>
+                {/* Inspirational Academic Lead Statement */}
+                <h2
+                    style={{
+                        fontFamily: 'var(--font-heading)',
+                        fontSize: 'clamp(1.2rem, 2.2vw, 1.55rem)',
+                        fontWeight: 500,
+                        lineHeight: 1.65,
+                        color: '#334155',
+                        margin: '0 auto 40px auto',
+                        maxWidth: '820px'
+                    }}
+                >
+                    From centuries of profound scholarly heritage to contemporary digital engineering — empowering curious minds across Sri Lanka and worldwide.
+                </h2>
+
+                {/* Core Narrative Paragraphs with Elegant Spacing */}
+                <div
+                    style={{
+                        fontSize: '0.96rem',
+                        lineHeight: 1.85,
+                        color: '#475569',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '24px',
+                        textAlign: 'center',
+                        maxWidth: '780px',
+                        margin: '0 auto 60px auto'
+                    }}
+                >
+                    <p style={{ margin: 0 }}>
+                        Rooted in an unwavering dedication to intellectual discovery, pedagogical integrity, and the democratization of quality education, EduFlow is passionate about transforming learning into an inspiring, barrier-free endeavor.
+                    </p>
+
+                    <p style={{ margin: 0 }}>
+                        From the historic lecture halls of Sri Lanka's leading universities to modern digital learning ecosystems, every curriculum pathway is meticulously curated. We empower students, researchers, and professionals to master foundational sciences, modern software engineering, and strategic enterprise management while cultivating the critical thinking necessary to solve global challenges.
+                    </p>
+
+                    <p style={{ margin: 0 }}>
+                        By harmonizing university degree modules with verifiable digital credentials, interactive faculty mentorship, and dynamic real-time discourse, we strive to build an educational sanctuary where academic heritage and modern innovation converge to redefine the art of lifelong learning.
+                    </p>
                 </div>
-                <div className="about-project-points">
-                    <div><MaterialIcon name="person" /><span><strong>Learner experience</strong><small>Catalog, enrollment, lessons, progress, profile, and notifications.</small></span></div>
-                    <div><MaterialIcon name="admin_panel_settings" /><span><strong>Admin workspace</strong><small>Course content, users, approvals, materials, and communication.</small></span></div>
-                    <div><MaterialIcon name="devices" /><span><strong>Responsive interface</strong><small>A consistent experience across desktop, tablet, and mobile screens.</small></span></div>
+
+                {/* Subtle Divider */}
+                <div style={{ width: '60px', height: '2px', backgroundColor: '#e2e8f0', margin: '0 auto 56px auto' }} />
+
+                {/* 3 Pillars of Distinction (with pure React Icons only) */}
+                <div
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                        gap: '28px',
+                        textAlign: 'left',
+                        marginBottom: '64px'
+                    }}
+                >
+                    <div
+                        style={{
+                            padding: '28px 24px',
+                            borderRadius: '12px',
+                            border: '1px solid #f1f5f9',
+                            backgroundColor: '#f8fafc',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+                        }}
+                    >
+                        <div
+                            style={{
+                                width: '48px',
+                                height: '48px',
+                                borderRadius: '10px',
+                                backgroundColor: '#eff6ff',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginBottom: '16px'
+                            }}
+                        >
+                            <FiAward size={22} color="#0066ff" />
+                        </div>
+                        <h3 style={{ fontSize: '1.08rem', fontWeight: 700, color: '#0f172a', margin: '0 0 8px 0' }}>
+                            Academic Rigor
+                        </h3>
+                        <p style={{ fontSize: '0.88rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
+                            Curricula aligned with verified degree syllabi, structured weekly lecture overviews, and official course materials.
+                        </p>
+                    </div>
+
+                    <div
+                        style={{
+                            padding: '28px 24px',
+                            borderRadius: '12px',
+                            border: '1px solid #f1f5f9',
+                            backgroundColor: '#f8fafc',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+                        }}
+                    >
+                        <div
+                            style={{
+                                width: '48px',
+                                height: '48px',
+                                borderRadius: '10px',
+                                backgroundColor: '#f0fdf4',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginBottom: '16px'
+                            }}
+                        >
+                            <FiUsers size={22} color="#059669" />
+                        </div>
+                        <h3 style={{ fontSize: '1.08rem', fontWeight: 700, color: '#0f172a', margin: '0 0 8px 0' }}>
+                            Faculty & Peer Discourse
+                        </h3>
+                        <p style={{ fontSize: '0.88rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
+                            Direct communication channels with faculty lecturers, interactive study circles, and vibrant academic forums.
+                        </p>
+                    </div>
+
+                    <div
+                        style={{
+                            padding: '28px 24px',
+                            borderRadius: '12px',
+                            border: '1px solid #f1f5f9',
+                            backgroundColor: '#f8fafc',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+                        }}
+                    >
+                        <div
+                            style={{
+                                width: '48px',
+                                height: '48px',
+                                borderRadius: '10px',
+                                backgroundColor: '#faf5ff',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginBottom: '16px'
+                            }}
+                        >
+                            <FiGlobe size={22} color="#7c3aed" />
+                        </div>
+                        <h3 style={{ fontSize: '1.08rem', fontWeight: 700, color: '#0f172a', margin: '0 0 8px 0' }}>
+                            Global Excellence
+                        </h3>
+                        <p style={{ fontSize: '0.88rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
+                            Accredited technical, software engineering, and managerial competencies built for global career impact.
+                        </p>
+                    </div>
                 </div>
-            </aside>
-        </section>
 
-        <section className="about-capabilities fade-up">
-            <div className="about-section-heading">
-                <div><p className="eyebrow">Project capabilities</p><h2>What the website supports</h2></div>
-                <p>Every feature below is connected to the existing application workflow rather than placeholder information.</p>
-            </div>
-            <div className="about-capability-grid">
-                {capabilities.map((item) => (
-                    <article key={item.title}>
-                        <span><MaterialIcon name={item.icon} /></span>
-                        <h3>{item.title}</h3>
-                        <p>{item.text}</p>
-                    </article>
-                ))}
-            </div>
-        </section>
+                {/* Key Metric Numbers */}
+                <div
+                    style={{
+                        padding: '36px 20px',
+                        borderRadius: '14px',
+                        border: '1px solid #e2e8f0',
+                        backgroundColor: '#ffffff',
+                        boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                        gap: '24px',
+                        marginBottom: '56px'
+                    }}
+                >
+                    <div>
+                        <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0066ff', letterSpacing: '-0.02em' }}>100%</div>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b', marginTop: '4px' }}>Verifiable Certificates</div>
+                    </div>
+                    <div>
+                        <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>50+</div>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b', marginTop: '4px' }}>Degree & Skill Modules</div>
+                    </div>
+                    <div>
+                        <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>-</div>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b', marginTop: '4px' }}>Students & Alumni</div>
+                    </div>
+                    <div>
+                        <div style={{ fontSize: '2rem', fontWeight: 800, color: '#059669', letterSpacing: '-0.02em' }}>24/7</div>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b', marginTop: '4px' }}>Collaborative Community</div>
+                    </div>
+                </div>
 
-        <section className="about-role-grid fade-up">
-            <article className="about-role-card learner">
-                <span><MaterialIcon name="school" /></span>
-                <p className="eyebrow">For learners</p>
-                <h2>Discover, enroll, and continue learning.</h2>
-                <ul>
-                    <li><MaterialIcon name="check_circle" /> Search and filter available courses</li>
-                    <li><MaterialIcon name="check_circle" /> Follow enrollment approval status</li>
-                    <li><MaterialIcon name="check_circle" /> Watch lessons and record completion</li>
-                    <li><MaterialIcon name="check_circle" /> Review progress from My Learning</li>
-                </ul>
-            </article>
-            <article className="about-role-card admin">
-                <span><MaterialIcon name="dashboard" /></span>
-                <p className="eyebrow">For administrators</p>
-                <h2>Manage the platform from one workspace.</h2>
-                <ul>
-                    <li><MaterialIcon name="check_circle" /> Create courses, categories, and lessons</li>
-                    <li><MaterialIcon name="check_circle" /> Review users and enrollment requests</li>
-                    <li><MaterialIcon name="check_circle" /> Upload and organize course materials</li>
-                    <li><MaterialIcon name="check_circle" /> Manage messages and notifications</li>
-                </ul>
-            </article>
-        </section>
+                {/* Action Buttons */}
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
+                    <Link
+                        to="/courses"
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            backgroundColor: '#0066ff',
+                            color: '#ffffff',
+                            padding: '12px 28px',
+                            borderRadius: '9999px',
+                            fontWeight: 600,
+                            fontSize: '0.92rem',
+                            textDecoration: 'none',
+                            boxShadow: '0 4px 14px rgba(0, 102, 255, 0.3)'
+                        }}
+                    >
+                        <span>Explore Courses</span>
+                        <FiArrowRight size={15} />
+                    </Link>
 
-        <section className="about-technology fade-up">
-            <div><p className="eyebrow">Project foundation</p><h2>Built as a full-stack web application</h2><p>The interface uses React and Vite, the application API runs with Express, and persistent course and account data is managed with MySQL.</p></div>
-            <div className="about-tech-list">
-                <span><MaterialIcon name="web" /><b>React + Vite</b><small>Client interface</small></span>
-                <span><MaterialIcon name="api" /><b>Express</b><small>Application API</small></span>
-                <span><MaterialIcon name="database" /><b>MySQL</b><small>Persistent data</small></span>
+                    <Link
+                        to="/contact"
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            backgroundColor: '#f1f5f9',
+                            color: '#334155',
+                            padding: '12px 28px',
+                            borderRadius: '9999px',
+                            fontWeight: 600,
+                            fontSize: '0.92rem',
+                            textDecoration: 'none'
+                        }}
+                    >
+                        <span>Contact Our Team</span>
+                    </Link>
+                </div>
             </div>
-        </section>
-    </main>
-);
+        </main>
+    );
+};
 
 export default About;

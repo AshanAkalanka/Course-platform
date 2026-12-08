@@ -155,7 +155,7 @@ const LessonQuiz = ({ courseId, lessonId }) => {
                         {result.passed ? <FiCheckCircle style={{ margin: '0 auto' }} /> : <FiXCircle style={{ margin: '0 auto' }} />}
                     </span>
                     <h3 style={{ fontSize: '1.4rem', color: result.passed ? '#166534' : '#991b1b', margin: '0 0 6px' }}>
-                        {result.passed ? 'Assessment Passed! 🎉' : 'Needs Practice. Try Again!'}
+                        {result.passed ? 'Assessment Passed!' : 'Needs Practice. Try Again!'}
                     </h3>
                     <p style={{ fontSize: '0.92rem', color: result.passed ? '#15803d' : '#b91c1c', margin: '0 0 16px' }}>
                         You scored <strong>{result.score}</strong> / {result.totalPoints} points (<strong>{result.percentage}%</strong>).

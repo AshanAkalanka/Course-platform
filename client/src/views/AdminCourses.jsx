@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import api, { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert';
 import { getAssetUrl } from '../utils/media';
@@ -6,6 +7,7 @@ import MaterialIcon from '../components/MaterialIcon';
 import { isDefaultCategory } from '../data/categoryCatalog';
 import AdminPageHeader from '../components/AdminPageHeader';
 import AdminFormModal from '../components/AdminFormModal';
+import { useAuth } from '../context/useAuth';
 
 const initialForm = {
     title: '',
@@ -22,6 +24,9 @@ const initialForm = {
 const COURSE_LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'All Levels'];
 
 const AdminCourses = () => {
+    const { user } = useAuth();
+    const isInstructor = user?.role === 'instructor';
+
     const [courses, setCourses] = useState([]);
     const [categories, setCategories] = useState([]);
     const [instructors, setInstructors] = useState([]);
@@ -35,6 +40,30 @@ const AdminCourses = () => {
     const [existingThumbnail, setExistingThumbnail] = useState('');
     const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
     const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+
+    const { adminSearch } = useOutletContext() || {};
+
+    // Scope courses: If logged in as an instructor, show ONLY courses authored by or assigned to them!
+    const visibleCourses = useMemo(() => {
+        if (!courses) return [];
+        let list = courses;
+        if (isInstructor) {
+            list = list.filter(c =>
+                Number(c.instructor_id) === Number(user?.id) ||
+                Number(c.created_by) === Number(user?.id) ||
+                (c.instructor && user?.name && c.instructor.trim().toLowerCase() === user.name.trim().toLowerCase())
+            );
+        }
+        if (adminSearch && adminSearch.trim()) {
+            const q = adminSearch.toLowerCase().trim();
+            list = list.filter(c =>
+                c.title?.toLowerCase().includes(q) ||
+                c.category?.toLowerCase().includes(q) ||
+                c.instructor?.toLowerCase().includes(q)
+            );
+        }
+        return list;
+    }, [courses, isInstructor, user, adminSearch]);
 
     const loadData = async () => {
         try {
@@ -121,6 +150,13 @@ const AdminCourses = () => {
 
     const openCreateModal = () => {
         resetForm();
+        if (isInstructor) {
+            setForm(prev => ({
+                ...prev,
+                instructor: user?.name || '',
+                instructor_id: user?.id ? String(user.id) : ''
+            }));
+        }
         setMessage('');
         setErrorMessage('');
         setIsCourseModalOpen(true);
@@ -144,8 +180,8 @@ const AdminCourses = () => {
             data.append('description', form.description);
             data.append('category', form.category);
             data.append('level', form.level);
-            data.append('instructor', form.instructor || '');
-            data.append('instructor_id', form.instructor_id || '');
+            data.append('instructor', isInstructor ? (user?.name || '') : (form.instructor || ''));
+            data.append('instructor_id', isInstructor ? (user?.id ? String(user.id) : '') : (form.instructor_id || ''));
             data.append('duration', form.duration || '');
             data.append('certificate_badge', form.certificate_badge || '');
             if (form.thumbnail) {
@@ -260,14 +296,14 @@ const AdminCourses = () => {
         <div className="page admin-workspace-page admin-courses-page">
             <AdminPageHeader
                 icon="auto_stories"
-                eyebrow="Learning content"
-                title="Course catalog"
-                description="Create categories, publish courses, assign expert instructors, and manage curriculum metadata."
+                eyebrow={isInstructor ? "Instructor portal" : "Learning content"}
+                title={isInstructor ? "My Authored Courses" : "Course catalog"}
+                description={isInstructor ? "Manage your syllabus, curriculum, and publication settings." : "Create categories, publish courses, assign expert instructors, and manage curriculum metadata."}
                 tone="blue"
             />
 
             <div className="admin-page-metrics fade-up" aria-label="Course catalog summary">
-                <article><span className="blue"><MaterialIcon name="auto_stories" /></span><div><strong>{courses.length}</strong><small>Courses</small></div></article>
+                <article><span className="blue"><MaterialIcon name="auto_stories" /></span><div><strong>{visibleCourses.length}</strong><small>{isInstructor ? 'My Courses' : 'Courses'}</small></div></article>
                 <article><span className="purple"><MaterialIcon name="category" /></span><div><strong>{categories.length}</strong><small>Categories</small></div></article>
                 <article><span className="amber"><MaterialIcon name="school" /></span><div><strong>{instructors.length}</strong><small>Instructors</small></div></article>
                 <article><span className="green"><MaterialIcon name="signal_cellular_alt" /></span><div><strong>{levelCount}</strong><small>Levels</small></div></article>
@@ -340,7 +376,7 @@ const AdminCourses = () => {
             <div className="admin-table-wrapper admin-data-panel fade-up">
                 <div className="admin-section-title">
                     <div><span><MaterialIcon name="view_list" /></span><div><h3>Course library</h3><p>Review and update every published course and assigned faculty.</p></div></div>
-                    <strong>{courses.length} total</strong>
+                    <strong>{visibleCourses.length} total</strong>
                 </div>
                 <table className="admin-table">
                     <thead>
@@ -356,55 +392,71 @@ const AdminCourses = () => {
                     </tr>
                     </thead>
                     <tbody>
-                    {courses.map((course) => (
-                        <tr key={course.id}>
-                            <td>{course.id}</td>
-                            <td>
-                                <img
-                                    src={getImageUrl(course.thumbnail)}
-                                    alt={course.title}
-                                    className="table-thumb"
-                                    onError={(e) => {
-                                        e.target.onerror = null;
-                                        e.target.src = 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=400&q=80';
-                                    }}
-                                />
-                            </td>
-                            <td>
-                                <strong style={{ display: 'block', fontSize: '0.88rem', color: '#0f172a' }}>{course.title}</strong>
-                                {course.certificate_badge && (
-                                    <span style={{ fontSize: '0.72rem', background: '#fef3c7', color: '#b45309', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
-                                        {course.certificate_badge}
-                                    </span>
-                                )}
-                            </td>
-                            <td>{course.category}</td>
-                            <td>
-                                <span style={{ fontSize: '0.78rem', background: '#f1f5f9', color: '#334155', padding: '3px 7px', borderRadius: '4px', fontWeight: 600 }}>
-                                    {course.level || 'All Levels'}
-                                </span>
-                            </td>
-                            <td>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    <span style={{ color: '#2563eb', fontSize: '0.9rem' }}><MaterialIcon name="school" /></span>
-                                    <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#1e293b' }}>
-                                        {course.instructor || 'Unassigned'}
+                    {visibleCourses.length === 0 ? (
+                        <tr>
+                            <td colSpan="8" style={{ textAlign: 'center', padding: '36px', color: '#64748b' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                                    <MaterialIcon name="menu_book" style={{ fontSize: '36px', color: '#94a3b8' }} />
+                                    <strong style={{ fontSize: '1rem', color: '#334155' }}>No courses found</strong>
+                                    <span style={{ fontSize: '0.85rem' }}>
+                                        {isInstructor 
+                                            ? "You have not published or been assigned any courses yet."
+                                            : "No courses currently available in the catalog."}
                                     </span>
                                 </div>
                             </td>
-                            <td>
-                                <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{course.duration || '6 weeks'}</span>
-                            </td>
-                            <td className="table-actions">
-                                <button className="btn-small edit-btn" onClick={() => handleEdit(course)}>
-                                    <MaterialIcon name="edit" /> Edit
-                                </button>
-                                <button className="btn-small delete-btn" onClick={() => handleDelete(course.id)}>
-                                    <MaterialIcon name="delete" /> Delete
-                                </button>
-                            </td>
                         </tr>
-                    ))}
+                    ) : (
+                        visibleCourses.map((course) => (
+                            <tr key={course.id}>
+                                <td>{course.id}</td>
+                                <td>
+                                    <img
+                                        src={getImageUrl(course.thumbnail)}
+                                        alt={course.title}
+                                        className="table-thumb"
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=400&q=80';
+                                        }}
+                                    />
+                                </td>
+                                <td>
+                                    <strong style={{ display: 'block', fontSize: '0.88rem', color: '#0f172a' }}>{course.title}</strong>
+                                    {course.certificate_badge && (
+                                        <span style={{ fontSize: '0.72rem', background: '#fef3c7', color: '#b45309', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                                            {course.certificate_badge}
+                                        </span>
+                                    )}
+                                </td>
+                                <td>{course.category}</td>
+                                <td>
+                                    <span style={{ fontSize: '0.78rem', background: '#f1f5f9', color: '#334155', padding: '3px 7px', borderRadius: '4px', fontWeight: 600 }}>
+                                        {course.level || 'All Levels'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        <span style={{ color: '#2563eb', fontSize: '0.9rem' }}><MaterialIcon name="school" /></span>
+                                        <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#1e293b' }}>
+                                            {course.instructor || 'Unassigned'}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{course.duration || '6 weeks'}</span>
+                                </td>
+                                <td className="table-actions">
+                                    <button className="btn-small edit-btn" onClick={() => handleEdit(course)}>
+                                        <MaterialIcon name="edit" /> Edit
+                                    </button>
+                                    <button className="btn-small delete-btn" onClick={() => handleDelete(course.id)}>
+                                        <MaterialIcon name="delete" /> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        ))
+                    )}
                     </tbody>
                 </table>
             </div>

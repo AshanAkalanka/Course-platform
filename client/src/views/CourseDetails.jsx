@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert';
 import { useAuth } from '../context/useAuth';
-import { getCourseImage, handleImageError } from '../utils/media';
+import { getCourseImage, handleImageError, getAssetUrl } from '../utils/media';
 import CourseCurriculum from '../components/course/CourseCurriculum';
 import CourseMaterialsTab from '../components/course/CourseMaterialsTab';
 import CourseReviews from '../components/course/CourseReviews';
@@ -139,7 +139,7 @@ const CourseDetails = () => {
         <div className="coursera-details-page" style={{
             maxWidth: '1240px',
             margin: '0 auto',
-            padding: '36px 20px 80px',
+            padding: '115px 20px 80px',
             fontFamily: 'var(--font-body)'
         }}>
             <Alert type="success" message={message} />
@@ -523,20 +523,33 @@ const CourseDetails = () => {
                                     Instructor
                                 </h4>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '8px' }}>
-                                    <div style={{
-                                        width: '44px',
-                                        height: '44px',
-                                        borderRadius: '8px',
-                                        background: '#2563eb',
-                                        color: '#ffffff',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        fontWeight: 800,
-                                        fontSize: '1.1rem'
-                                    }}>
-                                        {instructorName.charAt(0)}
-                                    </div>
+                                    {course.instructor_profile_image ? (
+                                        <img
+                                            src={getAssetUrl(course.instructor_profile_image)}
+                                            alt={instructorName}
+                                            style={{
+                                                width: '44px',
+                                                height: '44px',
+                                                borderRadius: '50%',
+                                                objectFit: 'cover'
+                                            }}
+                                        />
+                                    ) : (
+                                        <div style={{
+                                            width: '44px',
+                                            height: '44px',
+                                            borderRadius: '50%',
+                                            background: '#2563eb',
+                                            color: '#ffffff',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            fontWeight: 800,
+                                            fontSize: '1.1rem'
+                                        }}>
+                                            {instructorName.charAt(0)}
+                                        </div>
+                                    )}
                                     <div>
                                         <h5 style={{ margin: '0 0 2px', fontSize: '0.94rem', fontWeight: 700, color: '#0f172a' }}>
                                             {instructorName}

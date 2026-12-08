@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FiBookOpen, FiArrowRight } from 'react-icons/fi';
 import api, { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert';
 import MaterialIcon from '../components/MaterialIcon';
@@ -86,6 +87,29 @@ const MyLearning = () => {
                 <p className="eyebrow">Your learning space</p>
                 <h1>Continue learning. Keep moving forward.</h1>
                 <p className="page-subtitle">See your real course progress, find an enrollment quickly, and continue from your next lesson.</p>
+                <div style={{ marginTop: '16px' }}>
+                    <Link
+                        to="/university-modules"
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            backgroundColor: '#fae8ff',
+                            color: '#86198f',
+                            border: '1px solid #f0abfc',
+                            borderRadius: '9999px',
+                            padding: '8px 18px',
+                            fontWeight: 700,
+                            fontSize: '0.86rem',
+                            textDecoration: 'none',
+                            boxShadow: '0 2px 6px rgba(134, 25, 143, 0.1)'
+                        }}
+                    >
+                        <FiBookOpen size={16} />
+                        <span>View University Degree Modules & Materials</span>
+                        <FiArrowRight size={14} />
+                    </Link>
+                </div>
             </div>
 
             <Alert type="error" message={errorMessage} />

@@ -6,7 +6,9 @@ import {
     FiX,
     FiBell,
     FiLogOut,
-    FiChevronRight
+    FiChevronRight,
+    FiMessageSquare,
+    FiCpu
 } from 'react-icons/fi';
 import { useAuth } from '../context/useAuth';
 import api from '../api/axios';
@@ -125,7 +127,7 @@ const Navbar = () => {
             <nav className={`navbar ${inHero ? 'navbar-hero-style' : 'navbar-pill-style'}`} aria-label="Main Navigation">
                 <div className={`navbar-inner ${inHero ? 'navbar-inner-hero' : 'navbar-inner-pill'} fade-up`}>
                     {/* Left: Brand Logo in NAS.COM Luxury Style */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '28px', flexShrink: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '22px', flexShrink: 0 }}>
                         <NavLink to="/" className="nav-brand-nas" onClick={() => setMenuOpen(false)}>
                             <img
                                 src="/eduflow-favicon.png"
@@ -138,7 +140,7 @@ const Navbar = () => {
                         </NavLink>
 
                         {/* Center Primary Links: Clean direct links without dropdowns */}
-                        <div className="nav-primary-clean" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div className="nav-primary-clean" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <NavLink
                                 to="/courses"
                                 className={({ isActive }) => `nav-link-clean${isActive ? ' active' : ''}`}
@@ -146,13 +148,20 @@ const Navbar = () => {
                             >
                                 Courses
                             </NavLink>
-                            <a
-                                href="/#about"
-                                className="nav-link-clean"
-                                onClick={handleScrollToAbout}
+                            <NavLink
+                                to="/university-modules"
+                                className={({ isActive }) => `nav-link-clean${isActive ? ' active' : ''}`}
+                                onClick={() => setMenuOpen(false)}
+                            >
+                                University
+                            </NavLink>
+                            <NavLink
+                                to="/about"
+                                className={({ isActive }) => `nav-link-clean${isActive ? ' active' : ''}`}
+                                onClick={() => setMenuOpen(false)}
                             >
                                 About
-                            </a>
+                            </NavLink>
                             <NavLink
                                 to="/contact"
                                 className={({ isActive }) => `nav-link-clean${isActive ? ' active' : ''}`}
@@ -206,7 +215,7 @@ const Navbar = () => {
                                         fontWeight: 600,
                                         fontSize: '0.86rem',
                                         textDecoration: 'none',
-                                        color: inHero ? '#ffffff' : '#0f172a',
+                                        color: '#0f172a',
                                         padding: '7px 12px'
                                     }}
                                 >
@@ -224,7 +233,7 @@ const Navbar = () => {
                                 </NavLink>
                             </div>
                         ) : (
-                            <div className="nav-user-actions-clean" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                            <div className="nav-user-actions-clean" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                                 {/* Notification Bell */}
                                 <div className="notif-bell-wrap" ref={bellRef} style={{ position: 'relative' }}>
                                     <button
@@ -235,7 +244,7 @@ const Navbar = () => {
                                         title="Notifications"
                                         style={{ position: 'relative', background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                                     >
-                                        <FiBell size={18} color={inHero ? '#ffffff' : '#475569'} />
+                                        <FiBell size={18} color="#475569" />
                                         {unreadCount > 0 && (
                                             <span className="notif-unread-badge" style={{
                                                 position: 'absolute',
@@ -293,7 +302,15 @@ const Navbar = () => {
                                                     notifications.map((n) => (
                                                         <div
                                                             key={n.id}
-                                                            onClick={() => !n.is_read && handleMarkRead(n.id)}
+                                                            onClick={() => {
+                                                                if (!n.is_read) handleMarkRead(n.id);
+                                                                setBellOpen(false);
+                                                                if (n.title?.includes('Support Reply') || n.title?.includes('Message')) {
+                                                                    navigate('/messages');
+                                                                } else if (n.title?.includes('Module')) {
+                                                                    navigate('/university-modules');
+                                                                }
+                                                            }}
                                                             style={{
                                                                 padding: '10px 16px',
                                                                 borderBottom: '1px solid #f1f5f9',
@@ -317,6 +334,26 @@ const Navbar = () => {
                                         </div>
                                     )}
                                 </div>
+
+                                {/* Live Community & Direct Messages Icon */}
+                                <NavLink
+                                    to="/messages"
+                                    className="nav-messages-btn"
+                                    onClick={() => setMenuOpen(false)}
+                                    aria-label="Messages"
+                                    title="Messages & Study Groups"
+                                    style={{
+                                        position: 'relative',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        color: '#475569',
+                                        textDecoration: 'none',
+                                        padding: '4px'
+                                    }}
+                                >
+                                    <FiMessageSquare size={18} />
+                                </NavLink>
 
                                 {/* Dynamic User Profile Picture (Real User Photo or Initials Avatar, NO hardcoded photo!) */}
                                 <NavLink

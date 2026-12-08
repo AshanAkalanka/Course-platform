@@ -18,7 +18,10 @@ import {
     FiCheckCircle,
     FiPlayCircle,
     FiAward,
-    FiList
+    FiList,
+    FiMaximize2,
+    FiMinimize2,
+    FiClock
 } from 'react-icons/fi';
 
 const WatchLesson = () => {
@@ -37,6 +40,7 @@ const WatchLesson = () => {
     const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'notes' | 'materials'
     const [lessonNote, setLessonNote] = useState('');
     const [notesSavedNotice, setNotesSavedNotice] = useState(false);
+    const [cinemaMode, setCinemaMode] = useState(false);
     const [materials, setMaterials] = useState([]);
     const [certificate, setCertificate] = useState(null);
     const [isCertModalOpen, setIsCertModalOpen] = useState(false);
@@ -245,29 +249,39 @@ const WatchLesson = () => {
                 <b>{progress.percentage}%</b>
             </section>
 
-            <div className="watch-page-layout">
-                <div className="lesson-sidebar fade-up">
-                    <div className="lesson-sidebar-heading"><div><p className="eyebrow">Course content</p><h3>Lessons</h3></div><span>{totalLessons}</span></div>
-                    {course.lessons?.map((lesson) => {
-                        const completed = progress.completedLessonIds.includes(lesson.id);
+            <div className={`watch-page-layout ${cinemaMode ? 'cinema-active' : ''}`} style={cinemaMode ? { display: 'block', maxWidth: '100%' } : {}}>
+                {!cinemaMode && (
+                    <div className="lesson-sidebar fade-up">
+                        <div className="lesson-sidebar-heading"><div><p className="eyebrow">Course content</p><h3>Lessons</h3></div><span>{totalLessons}</span></div>
+                        {course.lessons?.map((lesson) => {
+                            const completed = progress.completedLessonIds.includes(lesson.id);
 
-                        return (
-                            <button
-                                type="button"
-                                key={lesson.id}
-                                className={`lesson-item ${selectedLesson?.id === lesson.id ? 'active-lesson' : ''}`}
-                                onClick={() => {
-                                    setSelectedLesson(lesson);
-                                    setMessage('');
-                                }}
-                            >
-                                <span className={`lesson-number ${completed ? 'complete' : ''}`}>{completed ? <MaterialIcon name="check" /> : lesson.lesson_order}</span>
-                                <span className="lesson-item-copy"><strong>{lesson.title}</strong><small>{completed ? 'Completed' : selectedLesson?.id === lesson.id ? 'Now playing' : 'Not completed'}</small></span>
-                                <MaterialIcon name="chevron_right" />
-                            </button>
-                        );
-                    })}
-                </div>
+                            return (
+                                <button
+                                    type="button"
+                                    key={lesson.id}
+                                    className={`lesson-item ${selectedLesson?.id === lesson.id ? 'active-lesson' : ''}`}
+                                    onClick={() => {
+                                        setSelectedLesson(lesson);
+                                        setMessage('');
+                                    }}
+                                    style={{
+                                        borderRadius: '8px',
+                                        border: selectedLesson?.id === lesson.id ? '1px solid #cbd5e1' : '1px solid #e7ebf3',
+                                        background: selectedLesson?.id === lesson.id ? '#f1f5f9' : '#ffffff',
+                                        boxShadow: 'none',
+                                        outline: 'none',
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    <span className={`lesson-number ${completed ? 'complete' : ''}`}>{completed ? <MaterialIcon name="check" /> : lesson.lesson_order}</span>
+                                    <span className="lesson-item-copy"><strong>{lesson.title}</strong><small>{completed ? 'Completed' : selectedLesson?.id === lesson.id ? 'Now playing' : 'Not completed'}</small></span>
+                                    <MaterialIcon name="chevron_right" />
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
 
                 <div className="lesson-player fade-up">
                     {selectedLesson ? (
@@ -275,7 +289,7 @@ const WatchLesson = () => {
                             {videoSource.type === 'embed' && videoSource.src ? (
                                 <iframe
                                     width="100%"
-                                    height="420"
+                                    height={cinemaMode ? '580' : '420'}
                                     src={videoSource.src}
                                     title={selectedLesson.title}
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -285,7 +299,7 @@ const WatchLesson = () => {
                             ) : null}
 
                             {videoSource.type === 'video' && videoSource.src ? (
-                                <video className="lesson-video" controls preload="metadata">
+                                <video className="lesson-video" controls preload="metadata" style={cinemaMode ? { maxHeight: '600px' } : {}}>
                                     <source src={videoSource.src} />
                                     Your browser does not support the video tag.
                                 </video>
@@ -308,9 +322,33 @@ const WatchLesson = () => {
                                 )
                             )}
 
-                            <div className="lesson-player-heading">
+                            <div className="lesson-player-heading" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                                 <div><p className="eyebrow">Lesson {selectedLesson.lesson_order}</p><h3>{selectedLesson.title}</h3></div>
-                                {selectedLessonCompleted && <span><MaterialIcon name="check_circle" filled /> Completed</span>}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCinemaMode(c => !c)}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '6px',
+                                            padding: '7px 16px',
+                                            borderRadius: '9999px',
+                                            backgroundColor: cinemaMode ? '#0f172a' : '#f1f5f9',
+                                            color: cinemaMode ? '#ffffff' : '#334155',
+                                            border: '1px solid #cbd5e1',
+                                            fontSize: '0.82rem',
+                                            fontWeight: 600,
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s ease'
+                                        }}
+                                        title={cinemaMode ? 'Exit Cinema Mode' : 'Expand to Cinema Mode'}
+                                    >
+                                        {cinemaMode ? <FiMinimize2 size={13} /> : <FiMaximize2 size={13} />}
+                                        <span>{cinemaMode ? 'Normal View' : 'Cinema Mode'}</span>
+                                    </button>
+                                    {selectedLessonCompleted && <span><MaterialIcon name="check_circle" filled /> Completed</span>}
+                                </div>
                             </div>
                             
                             <div className="lesson-player-actions">
@@ -709,8 +747,32 @@ const WatchLesson = () => {
                                             onChange={(e) => setLessonNote(e.target.value)}
                                             style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontFamily: 'inherit', fontSize: '0.92rem', resize: 'vertical' }}
                                         />
-                                        <div style={{ marginTop: '8px', display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                                            <button type="button" className="btn-primary" onClick={handleSaveNote} style={{ padding: '8px 18px', fontSize: '0.88rem' }}>
+                                        <div style={{ marginTop: '10px', display: 'flex', gap: '8px', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    const timeTag = `\n[${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}]: `;
+                                                    setLessonNote(prev => (prev ? prev + timeTag : timeTag.trimStart()));
+                                                }}
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: '6px',
+                                                    padding: '7px 16px',
+                                                    borderRadius: '9999px',
+                                                    backgroundColor: '#eff6ff',
+                                                    color: '#2563eb',
+                                                    border: '1px solid #bfdbfe',
+                                                    fontSize: '0.82rem',
+                                                    fontWeight: 600,
+                                                    cursor: 'pointer'
+                                                }}
+                                            >
+                                                <FiClock size={13} />
+                                                <span>Insert Timestamp</span>
+                                            </button>
+
+                                            <button type="button" className="btn-primary" onClick={handleSaveNote} style={{ padding: '8px 20px', fontSize: '0.88rem', borderRadius: '9999px' }}>
                                                 <MaterialIcon name="save" /> Save Note
                                             </button>
                                         </div>
